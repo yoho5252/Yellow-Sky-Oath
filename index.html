@@ -429,7 +429,7 @@
 
 <header>
   <div>
-    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.4 표준 하드코어 경제 밸런스 패치</span></h1>
+    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.5 중복 아이디 차단·10초 실시간 랭킹 동기화</span></h1>
     <div class="subtitle">서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌기</div>
   </div>
   <div class="header-controls">
@@ -517,7 +517,7 @@
   <div class="panel">
     <div class="panel-title">
       <span>🏆 중원 토벌 공적 랭킹</span>
-      <span style="font-size:0.75rem; color:var(--text-muted);">실시간 반영</span>
+      <span style="font-size:0.75rem; color:var(--accent-green);">● 10초 자동 갱신</span>
     </div>
     <p style="font-size:0.78rem; color:var(--text-muted);">
       누적 공적, 등급, 수괴 토벌 횟수를 기준으로 의용군 지휘관의 서열이 실시간 갱신됩니다.
@@ -2882,20 +2882,72 @@ function selectClass(id) {
   openStartModal();
 }
 
-function startNewGame() {
+async function startNewGame() {
   const nameInput = document.getElementById("input-username").value.trim();
   const errEl = document.getElementById("username-error");
   if (!nameInput) {
+    errEl.textContent = "지휘관 아이디를 반드시 입력해 주세요.";
     errEl.style.display = "block";
     document.getElementById("input-username").focus();
     return;
   }
+
+  // NPC 장수 이름 중복 차단
+  const isNpcName = DEFAULT_NPC_RANKINGS.some(npc => npc.name === nameInput || npc.name.split("(")[0] === nameInput);
+  if (isNpcName) {
+    errEl.textContent = `[${nameInput}]은(는) 이미 중원에 이름을 떨친 장수의 호칭입니다. 다른 아이디를 입력해 주세요.`;
+    errEl.style.display = "block";
+    return;
+  }
+
+  // 로컬 저장소 중복 확인
+  try {
+    const localRanks = JSON.parse(localStorage.getItem(RANK_KEY)) || [];
+    if (localRanks.some(r => r.name === nameInput)) {
+      errEl.textContent = `이미 사용 중인 지휘관 아이디([${nameInput}])입니다. 기존 기록을 불러오거나 다른 아이디를 입력하세요.`;
+      errEl.style.display = "block";
+      return;
+    }
+  } catch (e) {}
+
+  // 클라우드 Firebase DB 중복 확인
+  const startBtn = document.querySelector('#start-modal button[onclick="startNewGame()"]');
+  if (startBtn) {
+    startBtn.disabled = true;
+    startBtn.textContent = "아이디 중복 확인 중...";
+  }
+
+  try {
+    const key = sanitizeFirebaseKey(nameInput);
+    const [saveRes, rankRes] = await Promise.all([
+      fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/saves/${key}.json`).then(r => r.json()),
+      fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/rankings/${key}.json`).then(r => r.json())
+    ]);
+
+    if ((saveRes && saveRes.username) || (rankRes && rankRes.name)) {
+      errEl.textContent = `이미 등록된 지휘관 아이디([${nameInput}])입니다. [☁️ 아이디 불러오기]를 누르거나 다른 아이디를 사용해 주세요.`;
+      errEl.style.display = "block";
+      if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.textContent = "새 지휘관 출정 서약 (시작)";
+      }
+      return;
+    }
+  } catch (e) {
+    // 네트워크 오프라인 상태일 때는 로컬 중복 검사만 통과하면 진행 허용
+  }
+
+  if (startBtn) {
+    startBtn.disabled = false;
+    startBtn.textContent = "새 지휘관 출정 서약 (시작)";
+  }
+
   errEl.style.display = "none";
   state = createInitialState(nameInput, selectedClassId);
   document.getElementById("start-modal").style.display = "none";
   clearLog();
   addLog(`🚩 서기 190년, 지휘관 <b>[${nameInput}]</b> (${CLASSES[selectedClassId].name})이(가) 허창 수비 거점에 집결했습니다!`, "sys");
-  addLog("모든 행동은 로컬 및 클라우드 DB에 실시간 자동 저장됩니다.", "sys");
+  addLog("모든 행동은 로컬 및 클라우드 DB에 실시간 자동 저장되며, 랭킹은 10초마다 자동 갱신됩니다.", "sys");
   localStorage.setItem(NPC_RANK_KEY, JSON.stringify(DEFAULT_NPC_RANKINGS.map(n => ({ ...n }))));
   refreshMarketStock();
   autoSave();
@@ -2947,11 +2999,20 @@ function loadFromCloudById() {
     });
 }
 
+let rankRefreshInterval = null;
+
 window.onload = function() {
   fetchCloudRankings();
   updateRankingBoard();
   refreshMarketStock();
   openStartModal();
+
+  // 10초마다 실시간 클라우드 랭킹 자동 새로고침
+  if (rankRefreshInterval) clearInterval(rankRefreshInterval);
+  rankRefreshInterval = setInterval(() => {
+    fetchCloudRankings();
+  }, 10000);
+
   if (loadSavedGame() && state) {
     const banner = document.getElementById("resume-banner");
     const infoText = document.getElementById("resume-info-text");
