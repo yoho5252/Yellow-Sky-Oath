@@ -469,17 +469,95 @@
     border-color: var(--border-gold);
   }
 </style>
+
+<meta name="theme-color" content="#1e1a17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="황천의 서약">
+<link id="pwa-manifest-link" rel="manifest">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231e1a17'/%3E%3Crect x='10' y='10' width='172' height='172' rx='28' fill='none' stroke='%238c6d3f' stroke-width='6'/%3E%3Ctext x='96' y='124' font-size='92' text-anchor='middle' fill='%23e5b84b'%3E%E2%9A%94%3C/text%3E%3C/svg%3E">
+<script>
+(function initPWA() {
+  const iconSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='#1e1a17'/><rect x='24' y='24' width='464' height='464' rx='76' fill='none' stroke='#8c6d3f' stroke-width='14'/><text x='256' y='326' font-size='230' text-anchor='middle' fill='#e5b84b'>⚔️</text></svg>`;
+  const iconDataUrl = "data:image/svg+xml," + encodeURIComponent(iconSvg);
+
+  const manifestObj = {
+    name: "황천의 서약 (Yellow Sky Oath)",
+    short_name: "황천의 서약",
+    description: "서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌 턴제 RPG",
+    start_url: "./",
+    scope: "./",
+    display: "standalone",
+    background_color: "#141210",
+    theme_color: "#1e1a17",
+    orientation: "any",
+    icons: [
+      {
+        src: iconDataUrl,
+        sizes: "192x192",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      },
+      {
+        src: iconDataUrl,
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      }
+    ]
+  };
+
+  try {
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    const linkEl = document.getElementById("pwa-manifest-link");
+    if (linkEl) linkEl.href = manifestUrl;
+  } catch (e) {}
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    const swCode = `
+      const CACHE_NAME = 'yellow-sky-oath-pwa-v1';
+      self.addEventListener('install', (event) => {
+        self.skipWaiting();
+      });
+      self.addEventListener('activate', (event) => {
+        event.waitUntil(
+          caches.keys().then((keys) => Promise.all(
+            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          )).then(() => self.clients.claim())
+        );
+      });
+      self.addEventListener('fetch', (event) => {
+        if (event.request.method !== 'GET') return;
+        const url = new URL(event.request.url);
+        if (url.origin === location.origin) {
+          event.respondWith(
+            fetch(event.request).catch(() => caches.match(event.request))
+          );
+        }
+      });
+    `;
+    try {
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    } catch (e) {}
+  }
+})();
+</script>
+
 </head>
 <body>
 
 <header>
   <div>
-    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.9 장비별 강화 수치 유지·10초 실시간 랭킹</span></h1>
+    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.10 장비별 강화 수치 유지·PWA 홈 화면 설치 지원</span></h1>
     <div class="subtitle">서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌기</div>
   </div>
   <div class="header-controls">
     <span id="ui-time-badge" style="font-size:0.8rem; color:var(--accent-yellow); margin-right:8px;">☀️ 주간</span>
     <span id="save-indicator" style="font-size:0.8rem; color:var(--accent-green); margin-right:8px;">● 자동 저장됨</span>
+    <button id="btn-install-pwa" onclick="installPwaApp()">📲 홈 화면 설치</button>
     <button onclick="manualSave()">수동 저장</button>
     <button onclick="resetGamePrompt()">새 지휘관 출정</button>
   </div>
@@ -3052,6 +3130,32 @@ function loadFromCloudById() {
       errEl.textContent = "클라우드 서버에 연결할 수 없습니다. 로컬 저장 또는 새 출정을 이용해 주세요.";
       errEl.style.display = "block";
     });
+}
+
+
+let deferredPwaPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const installBtn = document.getElementById("btn-install-pwa");
+  if (installBtn) installBtn.style.display = "inline-block";
+});
+
+function installPwaApp() {
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    deferredPwaPrompt.userChoice.then(() => {
+      deferredPwaPrompt = null;
+    });
+    return;
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIos) {
+    addLog("📲 Safari 하단/상단의 <b>[공유]</b> 버튼 ➔ <b>[홈 화면에 추가]</b>를 누르면 앱처럼 바로 실행할 수 있습니다.", "sys");
+  } else {
+    addLog("📲 브라우저 메뉴(⋮ 또는 ≡)에서 <b>[홈 화면에 추가]</b> 또는 <b>[앱 설치]</b>를 선택하면 아이콘이 생성됩니다.", "sys");
+  }
 }
 
 let rankRefreshInterval = null;
