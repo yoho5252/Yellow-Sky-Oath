@@ -423,13 +423,58 @@
     padding-top: 14px;
     border-top: 1px solid var(--border-dim);
   }
+  /* Ad Banner Slot (Bottom - Non-intrusive) */
+  .ad-banner-wrap {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto 16px auto;
+    padding: 0 16px;
+  }
+  .ad-banner-box {
+    background: #1b1714;
+    border: 1px dashed var(--border-gold);
+    border-radius: 6px;
+    padding: 10px 16px;
+    min-height: 76px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ad-badge {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #2f261c;
+    color: var(--accent-yellow);
+    border: 1px solid var(--border-gold);
+    margin-right: 8px;
+  }
+  .ad-placeholder-text {
+    font-size: 0.80rem;
+    color: var(--text-muted);
+  }
+  .ad-toggle-btn {
+    background: #2b2319;
+    color: var(--text-muted);
+    border: 1px solid var(--border-dim);
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.76rem;
+  }
+  .ad-toggle-btn:hover {
+    color: var(--text-main);
+    border-color: var(--border-gold);
+  }
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.7 실제 접속자 전용 랭킹·10초 실시간 동기화</span></h1>
+    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.9 장비별 강화 수치 유지·10초 실시간 랭킹</span></h1>
     <div class="subtitle">서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌기</div>
   </div>
   <div class="header-controls">
@@ -523,6 +568,19 @@
       실제 접속한 지휘관들의 누적 공적, 등급, 수괴 토벌 횟수 기준으로 서열이 실시간 갱신됩니다.
     </p>
     <div class="rank-list" id="ui-ranking"></div>
+  </div>
+</div>
+
+
+<div class="ad-banner-wrap" id="ad-banner-container">
+  <div class="ad-banner-box">
+    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+      <span class="ad-badge">AD · 광고 영역</span>
+      <span class="ad-placeholder-text" id="ad-slot-content">
+        Google 애드센스 또는 제휴 배너 코드를 이 영역(#ad-slot-content)에 삽입하면 반응형 광고창으로 표시됩니다.
+      </span>
+    </div>
+    <button class="ad-toggle-btn" onclick="toggleAdBanner()">광고창 접기</button>
   </div>
 </div>
 
@@ -825,6 +883,7 @@ function createInitialState(username, classId) {
       armor: 0,
       accessory: 0
     },
+    itemRefines: {},
     troop: null,
     deputy: null,
     inventory: [
@@ -870,6 +929,23 @@ function getItemCount(itemId, st = state) {
 }
 
 // ==================== 3. MATH & FORMULAS ====================
+function getItemRefineLevel(itemId, slot = null, st = state) {
+  if (!itemId || !st) return 0;
+  if (!st.itemRefines) st.itemRefines = {};
+  if (st.itemRefines[itemId] !== undefined) return st.itemRefines[itemId];
+  if (slot && st.equip && st.equip[slot] === itemId && st.refine && st.refine[slot]) {
+    st.itemRefines[itemId] = st.refine[slot];
+    return st.itemRefines[itemId];
+  }
+  return 0;
+}
+
+function setItemRefineLevel(itemId, lv, st = state) {
+  if (!itemId || !st) return;
+  if (!st.itemRefines) st.itemRefines = {};
+  st.itemRefines[itemId] = lv;
+}
+
 function getDerivedStats(st = state) {
   const cls = CLASSES[st.classId];
   const wpn = st.equip.weapon ? ITEMS[st.equip.weapon] : {};
@@ -877,9 +953,12 @@ function getDerivedStats(st = state) {
   const acc = st.equip.accessory ? ITEMS[st.equip.accessory] : {};
   const mnt = st.equip.mount ? ITEMS[st.equip.mount] : {};
 
-  const refWpn = (st.refine?.weapon || 0) * 3;
-  const refArm = (st.refine?.armor || 0) * 2;
-  const refAcc = (st.refine?.accessory || 0) * 2;
+  const wpnRefLv = getItemRefineLevel(st.equip.weapon, "weapon", st);
+  const armRefLv = getItemRefineLevel(st.equip.armor, "armor", st);
+  const accRefLv = getItemRefineLevel(st.equip.accessory, "accessory", st);
+  const refWpn = wpnRefLv * 3;
+  const refArm = armRefLv * 2;
+  const refAcc = accRefLv * 2;
 
   const titleObj = getTitleObj(st.titleId);
   const mountAtkMult = titleObj.mountBonus ? 1.5 : 1.0;
@@ -945,7 +1024,7 @@ function getDerivedStats(st = state) {
 
   const res = Math.min(85, (st.stats.vit * 2) + bonusRes);
   const fleeBonus = (mnt.flee || 0) + (titleObj.flee || 0);
-  const refineMpRed = ((st.refine?.weapon >= 5 || st.refine?.accessory >= 5) ? 1 : 0);
+  const refineMpRed = ((wpnRefLv >= 5 || accRefLv >= 5) ? 1 : 0);
   const mpCostRed = (wpn.mpCostRed || 0) + (acc.mpCostRed || 0) + refineMpRed;
 
   return { maxHp, maxMp, atk, matk, def, crit, eva, res, fleeBonus, mpCostRed, wpn, arm, acc, mnt };
@@ -1035,6 +1114,7 @@ function loadSavedGame() {
   try {
     state = JSON.parse(raw);
     if (!state.refine) state.refine = { weapon: 0, armor: 0, accessory: 0 };
+    if (!state.itemRefines) state.itemRefines = {};
     if (!state.zoneClear.z4) { state.zoneClear.z4 = 0; state.zoneClear.z5 = 0; }
     if (!state.titleId) state.titleId = getHighestTitleForExp(state.cumExp || 0).id;
     if (state.meritPoints === undefined) state.meritPoints = state.cumExp || 0;
@@ -1142,17 +1222,26 @@ function equipItem(itemId) {
   const slot = item.type;
   if (!["weapon", "armor", "accessory", "mount"].includes(slot)) return;
 
+  if (!state.itemRefines) state.itemRefines = {};
+
   removeItem(itemId, 1);
   if (state.equip[slot]) {
-    addItem(state.equip[slot], 1);
+    const prevId = state.equip[slot];
+    if (state.refine && state.refine[slot] !== undefined) {
+      setItemRefineLevel(prevId, state.refine[slot]);
+    }
+    addItem(prevId, 1);
   }
   state.equip[slot] = itemId;
-  if (state.refine[slot] !== undefined) state.refine[slot] = 0;
+  const restoredRef = getItemRefineLevel(itemId, slot);
+  if (state.refine && state.refine[slot] !== undefined) {
+    state.refine[slot] = restoredRef;
+  }
 
   const d = getDerivedStats();
   state.hp = Math.min(state.hp, d.maxHp);
   state.mp = Math.min(state.mp, d.maxMp);
-  addLog(`[${item.name}]을(를) 장착했습니다.`, "sys");
+  addLog(`[${item.name}]${restoredRef > 0 ? ` (+${restoredRef}강)` : ""}을(를) 장착했습니다.`, "sys");
   autoSave();
   renderAll();
 }
@@ -1174,8 +1263,10 @@ function refineSlot(slot) {
 
   const it = ITEMS[state.equip[slot]];
   if (Math.random() * 100 < chance) {
-    state.refine[slot] = curLv + 1;
-    addLog(`⚒️ <b>제련 성공!</b> [${it.name}]이(가) <b>+${state.refine[slot]}강</b>으로 단련되었습니다!`, "heal");
+    const nextLv = curLv + 1;
+    state.refine[slot] = nextLv;
+    setItemRefineLevel(state.equip[slot], nextLv);
+    addLog(`⚒️ <b>제련 성공!</b> [${it.name}]이(가) <b>+${nextLv}강</b>으로 단련되었습니다!`, "heal");
   } else {
     addLog(`💨 제련에 실패하여 재료만 소모되었습니다. (장비는 파괴되지 않았습니다)`, "dmg");
   }
@@ -2217,7 +2308,7 @@ function renderAll() {
 
   const formatSlot = (slotKey, icon, label) => {
     const id = state.equip[slotKey];
-    const ref = state.refine[slotKey] || 0;
+    const ref = id ? getItemRefineLevel(id, slotKey) : 0;
     const name = id ? `${ITEMS[id].name}${ref > 0 ? ` (+${ref})` : ""}` : "없음";
     return `<div class="equip-slot"><span>${icon} <b>${label}:</b> ${name}</span></div>`;
   };
@@ -2248,10 +2339,12 @@ function renderAll() {
       } else if (it.type === "consumable") {
         actionBtn = `<button onclick="useConsumable('${it.id}')">사용</button>`;
       }
+      const itemRef = ["weapon", "armor", "accessory"].includes(it.type) ? getItemRefineLevel(it.id, it.type) : 0;
+      const refBadge = itemRef > 0 ? ` <span style="color:var(--accent-green); font-weight:bold;">(+${itemRef}강)</span>` : "";
       return `
         <div class="inv-item">
           <div>
-            <b>${it.name}</b> <span style="color:var(--accent-yellow);">×${entry.qty}</span>
+            <b>${it.name}</b>${refBadge} <span style="color:var(--accent-yellow);">×${entry.qty}</span>
             <div style="font-size:0.73rem; color:var(--text-muted);">${it.desc}</div>
           </div>
           <div>${actionBtn}</div>
@@ -2519,7 +2612,7 @@ function renderStage() {
       <div class="card-grid">
         ${["weapon", "armor", "accessory"].map(slot => {
           const id = state.equip[slot];
-          const lv = state.refine[slot] || 0;
+          const lv = id ? getItemRefineLevel(id, slot) : 0;
           const label = slot === "weapon" ? "병장기" : (slot === "armor" ? "갑옷" : "보물");
           if (!id) return `<div class="choice-card"><h4>${label} 미착용</h4><p>장비를 먼저 착용하십시오.</p></div>`;
           const costG = lv < 2 ? 120 : (lv < 4 ? 280 : 600);
@@ -2940,6 +3033,7 @@ function loadFromCloudById() {
       if (data && data.username) {
         state = data;
         if (!state.refine) state.refine = { weapon: 0, armor: 0, accessory: 0 };
+    if (!state.itemRefines) state.itemRefines = {};
         if (!state.zoneClear.z4) { state.zoneClear.z4 = 0; state.zoneClear.z5 = 0; }
         if (!state.titleId) state.titleId = getHighestTitleForExp(state.cumExp || 0).id;
         if (state.meritPoints === undefined) state.meritPoints = state.cumExp || 0;
@@ -2961,6 +3055,24 @@ function loadFromCloudById() {
 }
 
 let rankRefreshInterval = null;
+
+
+function toggleAdBanner() {
+  const box = document.querySelector("#ad-banner-container .ad-banner-box");
+  const content = document.getElementById("ad-slot-content");
+  const btn = document.querySelector("#ad-banner-container .ad-toggle-btn");
+  if (!box || !content || !btn) return;
+  const isCollapsed = content.style.display === "none";
+  if (isCollapsed) {
+    content.style.display = "inline";
+    box.style.minHeight = "76px";
+    btn.textContent = "광고창 접기";
+  } else {
+    content.style.display = "none";
+    box.style.minHeight = "auto";
+    btn.textContent = "광고창 펼치기";
+  }
+}
 
 window.onload = function() {
   fetchCloudRankings();
