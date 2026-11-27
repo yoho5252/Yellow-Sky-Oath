@@ -429,7 +429,7 @@
 
 <header>
   <div>
-    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.1 관청·병과 확장판</span></h1>
+    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.3 도움말·도감 확장판</span></h1>
     <div class="subtitle">서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌기</div>
   </div>
   <div class="header-controls">
@@ -507,6 +507,7 @@
       <button class="tab-btn" id="tab-apothecary" onclick="switchTab('apothecary')">🌿 화타 의관·잡화</button>
       <button class="tab-btn" id="tab-market" onclick="switchTab('market')">🐎 마시장</button>
       <button class="tab-btn" id="tab-office" onclick="switchTab('office')">🏛️ 관청</button>
+      <button class="tab-btn" id="tab-help" onclick="switchTab('help')">📖 도움말</button>
     </div>
 
     <div class="action-area" id="ui-stage"></div>
@@ -865,6 +866,7 @@ function createInitialState(username, classId) {
     cumExp: 0,
     meritPoints: 0,
     titleId: "inf_1",
+    huntCount: 0,
     statPts: 0,
     gold: 80,
     expeditionCount: 0,
@@ -1093,6 +1095,7 @@ function loadSavedGame() {
     if (!state.zoneClear.z4) { state.zoneClear.z4 = 0; state.zoneClear.z5 = 0; }
     if (!state.titleId) state.titleId = getHighestTitleForExp(state.cumExp || 0).id;
     if (state.meritPoints === undefined) state.meritPoints = state.cumExp || 0;
+    if (state.huntCount === undefined) state.huntCount = 0;
     return true;
   } catch (e) {
     return false;
@@ -1488,6 +1491,17 @@ function startExpedition(zone) {
   advanceExpeditionStep();
 }
 
+function getRegionalMidBoss(zone) {
+  if (zone === 1) return Math.random() < 0.5 ? "boss_z1_a" : "boss_z1_b";
+  if (zone === 2) return Math.random() < 0.5 ? "boss_z2_a" : "boss_z2_b";
+  if (zone === 3) return Math.random() < 0.5 ? "boss_z3_a" : "boss_z3_b";
+  if (zone === 4) {
+    const b4 = ["boss_z4_a", "boss_z4_b", "boss_z4_c"];
+    return b4[Math.floor(Math.random() * b4.length)];
+  }
+  return "boss_z5_bocai";
+}
+
 function advanceExpeditionStep() {
   const exp = state.expedition;
   if (!exp) return;
@@ -1508,18 +1522,21 @@ function advanceExpeditionStep() {
   addLog(`--- [${exp.zone}권역 · ${exp.step} / 3단계 진입] ---`, "sys");
 
   if (exp.step === 3) {
-    if (exp.zone === 1) return startCombat(Math.random() < 0.5 ? "boss_z1_a" : "boss_z1_b");
-    if (exp.zone === 2) return startCombat(Math.random() < 0.5 ? "boss_z2_a" : "boss_z2_b");
-    if (exp.zone === 3) return startCombat(Math.random() < 0.5 ? "boss_z3_a" : "boss_z3_b");
-    if (exp.zone === 4) {
-      const b4 = ["boss_z4_a", "boss_z4_b", "boss_z4_c"];
-      return startCombat(b4[Math.floor(Math.random() * b4.length)]);
-    }
-    if (exp.zone === 5) return startCombat("boss_z5_bocai");
+    return startCombat(getRegionalMidBoss(exp.zone));
   }
 
   const roll = Math.random() * 100;
   if (roll < 70) {
+    // 누적 사냥 50회 이후 확률적 중간보스 난입 (기본 35% + 초과 10회당 5%, 최대 65%)
+    const hunts = state.huntCount || 0;
+    if (hunts >= 50) {
+      const ambushChance = Math.min(65, 35 + Math.floor((hunts - 50) / 10) * 5);
+      if (Math.random() * 100 < ambushChance) {
+        addLog(`⚠️ <b>[살기 감지 · 누적 사냥 ${hunts}회]</b> 지휘관의 명성을 노린 권역 수괴가 돌발 난입했습니다! (난입 확률 ${ambushChance}%)`, "dmg");
+        return startCombat(getRegionalMidBoss(exp.zone));
+      }
+    }
+
     const pools = {
       1: ["z1_bandit", "z1_deserter", "z1_wolf"],
       2: ["z2_heishan", "z2_tiger", "z2_guard"],
@@ -2116,7 +2133,11 @@ function winCombat() {
   const goldWon = Math.floor(Math.random() * (enemy.goldMax - enemy.goldMin + 1)) + enemy.goldMin;
 
   state.gold += goldWon;
-  addLog(`🏆 <b>${enemy.name} 토벌 성공!</b> 공적 <b>+${enemy.exp}</b>, 군자금 <b>+${goldWon}전</b> 획득!`, "heal");
+  state.huntCount = (state.huntCount || 0) + 1;
+  addLog(`🏆 <b>${enemy.name} 토벌 성공!</b> (누적 사냥 ${state.huntCount}회) 공적 <b>+${enemy.exp}</b>, 군자금 <b>+${goldWon}전</b> 획득!`, "heal");
+  if (state.huntCount === 50) {
+    addLog(`🔥 <b>[경계 경보!] 누적 사냥 50회를 달성했습니다!</b> 이후 출정 1~2단계에서도 각 권역의 중간보스가 확률적으로 난입합니다!`, "sys");
+  }
 
   enemy.drops.forEach(dr => {
     if (Math.random() < dr.chance) {
@@ -2233,7 +2254,11 @@ function renderAll() {
 
   const troopName = state.troop ? TROOPS[state.troop].name : "미편성";
   const depName = state.deputy ? DEPUTIES[state.deputy].name : "미영입";
-  document.getElementById("ui-retainers").innerHTML = `🚩 의용군: <b>${troopName}</b> · 🤝 부장: <b>${depName}</b><br>🎖️ 보유 군공: <b style="color:var(--accent-yellow);">${state.meritPoints || 0} 공적</b> (누적 ${state.cumExp})`;
+  const hunts = state.huntCount || 0;
+  const huntStatus = hunts >= 50
+    ? `<span style="color:var(--accent-red); font-weight:bold;">${hunts}회 (중간보스 난입 활성)</span>`
+    : `<b>${hunts} / 50회</b>`;
+  document.getElementById("ui-retainers").innerHTML = `🚩 의용군: <b>${troopName}</b> · 🤝 부장: <b>${depName}</b><br>🎖️ 보유 군공: <b style="color:var(--accent-yellow);">${state.meritPoints || 0} 공적</b> (누적 ${state.cumExp})<br>⚔️ 누적 사냥: ${huntStatus}`;
 
   const invEl = document.getElementById("ui-inventory");
   if (state.inventory.length === 0) {
@@ -2685,6 +2710,125 @@ function renderStage() {
         </div>
       </div>
     `;
+  } else if (currentTab === "help") {
+    const ownedIds = new Set([
+      state.equip.weapon,
+      state.equip.armor,
+      state.equip.accessory,
+      state.equip.mount,
+      ...state.inventory.map(i => i.id)
+    ].filter(Boolean));
+
+    const treasureIds = [
+      "acc_01", "acc_02", "acc_03",
+      "acc_taiping", "acc_wuzi", "acc_qingling", "acc_shangjun",
+      "wpn_qinggang", "wpn_shuji", "wpn_guding", "wpn_sanjian", "wpn_tiejili", "wpn_liguang",
+      "arm_baiyin"
+    ];
+
+    const treasureSourceMap = {
+      acc_01: "화타 의관·잡화상 구매 (75전)",
+      acc_02: "화타 의관·잡화상 구매 (80전)",
+      acc_03: "화타 의관·잡화상 구매 (85전)",
+      acc_taiping: "1권역 [중원 평야] 황건 잔당 대현량사 드랍",
+      acc_wuzi: "2권역 [산악·변경] 위나라 중앙군 교관 드랍",
+      acc_qingling: "5권역 [심야 비경] 태평도 비밀 교주 파재 드랍",
+      acc_shangjun: "5권역 [심야 비경] 태평도 비밀 교주 파재 드랍",
+      wpn_qinggang: "1권역 [중원 평야] 조조군 호표기 척후대장 드랍",
+      wpn_shuji: "2권역 [산악·변경] 흑산적 수괴 드랍",
+      wpn_guding: "3권역 [강동 수변] 강동 수적 두목 드랍",
+      wpn_sanjian: "3권역 [강동 수변] 원소군 하북 선봉장 드랍",
+      wpn_tiejili: "4권역 [서량·북방] 서량 정예 철기장 드랍",
+      wpn_liguang: "4권역 [서량·북방] 북방 흉노 선우 친위장 드랍",
+      arm_baiyin: "4권역 [서량·북방] 서량 정예 철기장 드랍"
+    };
+
+    const collectedTreasures = treasureIds.filter(id => ownedIds.has(id)).length;
+    const mountList = Object.values(MOUNTS);
+    const collectedMounts = mountList.filter(m => ownedIds.has(m.id)).length;
+
+    stageEl.innerHTML = `
+      <h3 style="color:var(--accent-yellow); margin-bottom:4px;">📖 군무 지침서 — 4대 능력치 효과 · 보물도감 · 말도감</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted);">
+        지휘관 육성 공식과 중원 각지에서 획득할 수 있는 보물·명마의 상세 효과 및 보유 현황을 확인합니다.
+      </p>
+
+      <div class="sub-section" style="margin-top:10px; padding-top:10px;">
+        <h4 style="color:var(--accent-yellow); font-size:0.95rem;">📊 1. 4대 기본 능력치 및 파생 효과 안내</h4>
+        <div class="card-grid">
+          <div class="choice-card">
+            <h4>⚔️ 무력 (STR)</h4>
+            <p style="color:var(--text-main);">• <b>물리 공격력(ATK):</b> 무력 × 2 상승 (무장·모사·도사 주력)</p>
+            <p style="color:var(--text-main);">• <b>최대 체력(HP):</b> 무력 × 2 추가 상승</p>
+            <p>• <b>출정 사건:</b> 무너진 군량 수레 돌파 판정 및 노병 화력 지원</p>
+          </div>
+          <div class="choice-card">
+            <h4>⚡ 신법 (AGI)</h4>
+            <p style="color:var(--text-main);">• <b>치명타(급소) 확률:</b> 신법 × 1.5% 상승 (기본 5%)</p>
+            <p style="color:var(--text-main);">• <b>회피율 / 도주 확률:</b> 회피 신법 × 1.2% / 도주 신법 × 2.5%</p>
+            <p>• <b>특수 효과:</b> 유협형 주력 공격력, 출혈 피해량 및 선공권 결정</p>
+          </div>
+          <div class="choice-card">
+            <h4>📜 지략 (INT)</h4>
+            <p style="color:var(--text-main);">• <b>계략 위력(MATK):</b> 지략 × 2.5 상승</p>
+            <p style="color:var(--text-main);">• <b>최대 기력(MP):</b> 지략 × 8 상승 (기본 20)</p>
+            <p>• <b>특수 효과:</b> 팔문금쇄진·현무 호신부 보호막 및 청낭 치유량 증폭</p>
+          </div>
+          <div class="choice-card">
+            <h4>🛡️ 통솔 (VIT)</h4>
+            <p style="color:var(--text-main);">• <b>최대 체력(HP):</b> 통솔 × 10 상승 (기본 50)</p>
+            <p style="color:var(--text-main);">• <b>물리 방어력(DEF):</b> ⌊통솔 × 1.2⌋ 상승</p>
+            <p>• <b>특수 효과:</b> 상태이상 저항(통솔 × 2%) 및 객잔 간이 휴식 회복률 증가</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="color:var(--accent-yellow); font-size:0.95rem;">🧿 2. 천하 보물·신병 도감 (보유/장착 현황: ${collectedTreasures} / ${treasureIds.length}종)</h4>
+          <span style="font-size:0.78rem; color:var(--text-muted);">*현재 착용 중이거나 행낭에 보유한 항목 강조</span>
+        </div>
+        <div class="card-grid">
+          ${treasureIds.map(id => {
+            const it = ITEMS[id];
+            const hasIt = ownedIds.has(id);
+            const typeLabel = it.type === "accessory" ? "보물·병서" : (it.type === "weapon" ? "신병·명검" : "전설 방어구");
+            return `
+              <div class="choice-card" style="${hasIt ? 'border-color:var(--accent-green); background:#1c241d;' : ''}">
+                <div>
+                  <h4>${it.name} <span style="font-size:0.73rem; color:${hasIt ? 'var(--accent-green)' : 'var(--text-muted)'};">[${hasIt ? '보유 중' : typeLabel}]</span></h4>
+                  <p style="color:var(--text-main); margin-bottom:3px;">${it.desc}</p>
+                  <p style="font-size:0.75rem; color:var(--accent-yellow);">획득처: ${treasureSourceMap[id] || "특수 파밍"}</p>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="color:var(--accent-yellow); font-size:0.95rem;">🐎 3. 천하 명마·군마 도감 (보유/탑승 현황: ${collectedMounts} / ${mountList.length}필)</h4>
+          <span style="font-size:0.78rem; color:var(--text-muted);">*기병·기사 및 마궁수 전직 시 군마 공격력 1.5배 적용</span>
+        </div>
+        <div class="card-grid">
+          ${mountList.map(m => {
+            const hasIt = ownedIds.has(m.id);
+            const tierColor = m.tier === "전설" ? "var(--accent-yellow)" : (m.tier === "희귀" ? "var(--accent-purple)" : (m.tier === "정예" ? "var(--accent-blue)" : "var(--text-muted)"));
+            const srcNote = m.id === "hrs_18" ? "마시장 구매 (980전) / 4권역 서역 마적 대두목 드랍" : `허창 마시장 구매 (${m.buy}전)`;
+            return `
+              <div class="choice-card" style="${hasIt ? 'border-color:var(--accent-green); background:#1c241d;' : ''}">
+                <div>
+                  <h4>${m.name} <span style="font-size:0.74rem; color:${tierColor};">[${m.tier}]</span> ${hasIt ? '<span style="font-size:0.73rem; color:var(--accent-green);">● 보유</span>' : ''}</h4>
+                  <p style="color:var(--text-main); margin-bottom:3px;">${m.desc}</p>
+                  <p style="font-size:0.75rem; color:var(--text-muted);">획득처: ${srcNote}</p>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -2764,6 +2908,7 @@ function loadFromCloudById() {
         if (!state.zoneClear.z4) { state.zoneClear.z4 = 0; state.zoneClear.z5 = 0; }
         if (!state.titleId) state.titleId = getHighestTitleForExp(state.cumExp || 0).id;
         if (state.meritPoints === undefined) state.meritPoints = state.cumExp || 0;
+        if (state.huntCount === undefined) state.huntCount = 0;
         document.getElementById("start-modal").style.display = "none";
         clearLog();
         addLog(`☁️ 클라우드 DB에서 지휘관 <b>[${state.username}]</b> (Lv.${state.lv}) 기록을 성공적으로 불러왔습니다!`, "sys");
