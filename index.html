@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>황천의 서약 (Yellow Sky Oath) - 1막 통합 확장판</title>
+<style>
+  :root {
+    --bg-dark: #141210;
+    --bg-panel: #1e1a17;
+    --bg-card: #27221d;
+    --border-gold: #8c6d3f;
+    --border-dim: #3d352e;
+    --text-main: #ede4d3;
+    --text-muted: #a39582;
+    --accent-yellow: #e5b84b;
+    --accent-red: #c94a4a;
+    --accent-blue: #4a89c9;
+    --accent-green: #58a665;
+    --accent-purple: #9b6bc9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: linear-gradient(180deg, #2a2118 0%, #181411 100%);
+    border-bottom: 2px solid var(--border-gold);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 {
+    font-size: 1.4rem;
+    color: var(--accent-yellow);
+    letter-spacing: 1px;
+  }
+  header .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .header-controls button {
+    background: #332a22;
+    color: var(--text-main);
+    border: 1px solid var(--border-gold);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    margin-left: 6px;
+  }
+  .header-controls button:hover {
+    background: #473a2e;
+  }
+
+  /* Main Layout - Preserved 3-Column Structure */
+  .container {
+    display: grid;
+    grid-template-columns: 300px 1fr 290px;
+    gap: 16px;
+    padding: 16px;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+  }
+  @media (max-width: 1100px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .panel-title {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: var(--accent-yellow);
+    border-bottom: 1px solid var(--border-dim);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Bars */
+  .bar-wrap { margin-top: 4px; }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 2px;
+  }
+  .bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #110f0d;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #332c25;
+  }
+  .bar-fill { height: 100%; transition: width 0.25s; }
+  .hp-fill { background: var(--accent-red); }
+  .mp-fill { background: var(--accent-blue); }
+  .exp-fill { background: var(--accent-yellow); }
+
+  /* Stats Grid */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-box {
+    background: var(--bg-card);
+    padding: 8px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+  }
+  .stat-box button {
+    background: var(--accent-yellow);
+    color: #141210;
+    border: none;
+    font-weight: bold;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .derived-stats {
+    font-size: 0.80rem;
+    color: var(--text-muted);
+    background: #191512;
+    padding: 8px 10px;
+    border-radius: 5px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+  }
+  .derived-stats span b { color: var(--text-main); }
+
+  /* Equipment & Inventory */
+  .equip-slot {
+    background: var(--bg-card);
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    border-left: 3px solid var(--border-gold);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .inv-list {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .inv-item {
+    background: var(--bg-card);
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border-dim);
+  }
+  .inv-item button {
+    background: #3a3128;
+    color: var(--text-main);
+    border: 1px solid var(--border-gold);
+    padding: 3px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.76rem;
+    margin-left: 4px;
+  }
+  .inv-item button:hover { background: #524538; }
+
+  /* Center Stage */
+  .stage-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-dim);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-dim);
+    padding: 7px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.86rem;
+  }
+  .tab-btn.active {
+    background: #382c1e;
+    color: var(--accent-yellow);
+    border-color: var(--border-gold);
+  }
+  .tab-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .action-area {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 16px;
+    min-height: 280px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .choice-card {
+    background: #1d1915;
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .choice-card h4 { color: var(--accent-yellow); font-size: 0.93rem; }
+  .choice-card p { font-size: 0.80rem; color: var(--text-muted); }
+  .btn-primary {
+    background: #6e4f23;
+    color: #fff;
+    border: 1px solid var(--accent-yellow);
+    padding: 7px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.84rem;
+    text-align: center;
+  }
+  .btn-primary:hover:not(:disabled) { background: #8c652d; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-danger {
+    background: #6e2323;
+    color: #fff;
+    border: 1px solid var(--accent-red);
+    padding: 7px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.84rem;
+  }
+  .btn-danger:hover:not(:disabled) { background: #8c2d2d; }
+
+  .btn-purple {
+    background: #4e2a6e;
+    color: #fff;
+    border: 1px solid var(--accent-purple);
+    padding: 7px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.84rem;
+  }
+  .btn-purple:hover:not(:disabled) { background: #65378f; }
+  .btn-purple:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Combat & Duel UI */
+  .enemy-box {
+    background: #191313;
+    border: 1px solid #693030;
+    border-radius: 6px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .duel-box {
+    background: #241612;
+    border: 2px solid var(--accent-yellow);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .status-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .badge {
+    font-size: 0.74rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: #332a22;
+    border: 1px solid var(--border-gold);
+  }
+  .badge.bleed { border-color: var(--accent-red); color: #ff9999; }
+  .badge.burn { border-color: #e67e22; color: #ffcc99; }
+  .badge.stun { border-color: var(--accent-yellow); color: #fff2b2; }
+  .badge.buff { border-color: var(--accent-green); color: #b2ffcc; }
+
+  /* Log Box - Top of Center Panel */
+  .log-box {
+    background: #110e0c;
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 12px;
+    height: 220px;
+    overflow-y: auto;
+    font-size: 0.84rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .log-entry { border-bottom: 1px dashed #241e19; padding-bottom: 4px; }
+  .log-sys { color: var(--accent-yellow); }
+  .log-dmg { color: #ff8c8c; }
+  .log-heal { color: #8cff9e; }
+  .log-event { color: #8cc5ff; }
+  .log-duel { color: #e2b2ff; font-weight: bold; }
+
+  /* Ranking Board */
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rank-row {
+    background: var(--bg-card);
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 3px solid transparent;
+  }
+  .rank-row.me {
+    border-left-color: var(--accent-yellow);
+    background: #30281e;
+  }
+  .rank-num {
+    font-weight: bold;
+    color: var(--accent-yellow);
+    width: 24px;
+  }
+
+  /* Start Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 6, 0.92);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    padding: 16px;
+  }
+  .modal-box {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-gold);
+    border-radius: 10px;
+    max-width: 840px;
+    width: 100%;
+    padding: 24px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .class-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .class-card.selected {
+    border-color: var(--accent-yellow);
+    background: #33291e;
+  }
+  .class-card h3 { color: var(--accent-yellow); font-size: 1rem; margin-bottom: 4px; }
+  .class-card .role { font-size: 0.78rem; color: var(--accent-green); margin-bottom: 6px; }
+  .class-card p { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+  input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    background: #120f0d;
+    border: 1px solid var(--border-gold);
+    color: var(--text-main);
+    border-radius: 4px;
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+  .sub-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-dim);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.1 관청·병과 확장판</span></h1>
+    <div class="subtitle">서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌기</div>
+  </div>
+  <div class="header-controls">
+    <span id="ui-time-badge" style="font-size:0.8rem; color:var(--accent-yellow); margin-right:8px;">☀️ 주간</span>
+    <span id="save-indicator" style="font-size:0.8rem; color:var(--accent-green); margin-right:8px;">● 자동 저장됨</span>
+    <button onclick="manualSave()">수동 저장</button>
+    <button onclick="resetGamePrompt()">새 지휘관 출정</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LEFT PANEL: CHARACTER SHEET -->
+  <div class="panel">
+    <div class="panel-title">
+      <span id="ui-name-class">지휘관 정보</span>
+      <span id="ui-gold" style="color:var(--accent-yellow);">50 전</span>
+    </div>
+
+    <div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>체력 (HP)</span><span id="ui-hp-text">0 / 0</span></div>
+        <div class="bar-bg"><div id="ui-hp-bar" class="bar-fill hp-fill" style="width:100%"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>기력 (MP)</span><span id="ui-mp-text">0 / 0</span></div>
+        <div class="bar-bg"><div id="ui-mp-bar" class="bar-fill mp-fill" style="width:100%"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span id="ui-lv-text">등급 Lv.1</span><span id="ui-exp-text">0 / 100 공적</span></div>
+        <div class="bar-bg"><div id="ui-exp-bar" class="bar-fill exp-fill" style="width:0%"></div></div>
+      </div>
+      <div id="ui-player-statuses" class="status-badges"></div>
+    </div>
+
+    <div>
+      <div class="panel-title" style="font-size:0.92rem;">
+        <span>4대 능력치</span>
+        <span id="ui-stat-pts" style="color:var(--accent-green); font-size:0.84rem;">잔여 0 pt</span>
+      </div>
+      <div class="stat-grid" style="margin-top:8px;">
+        <div class="stat-box"><span>무력 (STR): <b id="st-str">0</b></span><button id="btn-str" onclick="addStat('str')" style="display:none;">+</button></div>
+        <div class="stat-box"><span>신법 (AGI): <b id="st-agi">0</b></span><button id="btn-agi" onclick="addStat('agi')" style="display:none;">+</button></div>
+        <div class="stat-box"><span>지략 (INT): <b id="st-int">0</b></span><button id="btn-int" onclick="addStat('int')" style="display:none;">+</button></div>
+        <div class="stat-box"><span>통솔 (VIT): <b id="st-vit">0</b></span><button id="btn-vit" onclick="addStat('vit')" style="display:none;">+</button></div>
+      </div>
+      <div class="derived-stats" style="margin-top:8px;" id="ui-derived"></div>
+    </div>
+
+    <div>
+      <div class="panel-title" style="font-size:0.92rem;">착용 병장기 및 보물</div>
+      <div style="margin-top:8px;" id="ui-equipped"></div>
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;" id="ui-retainers"></div>
+    </div>
+
+    <div style="flex:1;">
+      <div class="panel-title" style="font-size:0.92rem;">행낭 (소모품 · 장비 · 재료)</div>
+      <div class="inv-list" style="margin-top:8px;" id="ui-inventory"></div>
+    </div>
+  </div>
+
+  <!-- CENTER PANEL: TOP LOGS + TABS + STAGE -->
+  <div class="panel">
+    <div>
+      <div class="panel-title" style="font-size:0.92rem;">
+        <span>📜 전황 및 출정 사항</span>
+        <button onclick="clearLog()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.78rem;">기록 비우기</button>
+      </div>
+      <div class="log-box" style="margin-top:6px;" id="ui-log"></div>
+    </div>
+
+    <div class="stage-tabs" id="ui-tabs">
+      <button class="tab-btn active" id="tab-expedition" onclick="switchTab('expedition')">🗺️ 출정지</button>
+      <button class="tab-btn" id="tab-inn" onclick="switchTab('inn')">🏮 영천 객잔</button>
+      <button class="tab-btn" id="tab-smith" onclick="switchTab('smith')">⚒️ 관영 대장간</button>
+      <button class="tab-btn" id="tab-apothecary" onclick="switchTab('apothecary')">🌿 화타 의관·잡화</button>
+      <button class="tab-btn" id="tab-market" onclick="switchTab('market')">🐎 마시장</button>
+      <button class="tab-btn" id="tab-office" onclick="switchTab('office')">🏛️ 관청</button>
+    </div>
+
+    <div class="action-area" id="ui-stage"></div>
+  </div>
+
+  <!-- RIGHT PANEL: REALTIME RANKING BOARD -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>🏆 중원 토벌 공적 랭킹</span>
+      <span style="font-size:0.75rem; color:var(--text-muted);">실시간 반영</span>
+    </div>
+    <p style="font-size:0.78rem; color:var(--text-muted);">
+      누적 공적, 등급, 수괴 토벌 횟수를 기준으로 의용군 지휘관의 서열이 실시간 갱신됩니다.
+    </p>
+    <div class="rank-list" id="ui-ranking"></div>
+  </div>
+</div>
+
+<!-- START / CHARACTER CREATION MODAL -->
+<div class="modal-overlay" id="start-modal">
+  <div class="modal-box">
+    <h2 style="color:var(--accent-yellow); margin-bottom:6px;">황천의 서약 (Yellow Sky Oath) — 의용군 출정 등록</h2>
+    <p style="font-size:0.86rem; color:var(--text-muted);">
+      서기 190년, 중원 5대 권역에 발호한 황건 잔당과 사악한 도술 세력을 토벌하십시오.<br>
+      지휘관 아이디를 설정하면 브라우저 및 실시간 클라우드 DB에 진행 상황이 즉시 저장됩니다.
+    </p>
+
+    <div id="resume-banner" style="display:none; background:#2b2319; border:1px solid var(--accent-yellow); border-radius:6px; padding:12px; margin-top:12px; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <div style="font-size:0.82rem; color:var(--accent-green); font-weight:bold;">● 기존 출정 기록 발견됨</div>
+        <div id="resume-info-text" style="font-size:0.9rem; color:var(--text-main);"></div>
+      </div>
+      <button class="btn-primary" style="background:#2d6e3e; border-color:var(--accent-green);" onclick="resumeSavedGame()">기존 지휘관 이어하기</button>
+    </div>
+
+    <div style="margin-top:14px;">
+      <label style="font-size:0.88rem; font-weight:bold; color:var(--accent-yellow);">지휘관 아이디 설정 (필수 · 랭킹 및 클라우드 저장 키)</label>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input type="text" id="input-username" style="margin-top:0;" placeholder="사용할 지휘관 아이디를 입력하세요 (예: 상산조자룡, 영천곽가)" maxlength="14">
+        <button class="tab-btn" style="white-space:nowrap;" onclick="loadFromCloudById()">☁️ 아이디 불러오기</button>
+      </div>
+      <div id="username-error" style="color:var(--accent-red); font-size:0.8rem; margin-top:4px; display:none;">지휘관 아이디를 반드시 입력해 주세요.</div>
+    </div>
+
+    <div class="class-grid" id="class-selector"></div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+      <button class="btn-primary" style="padding:10px 24px; font-size:1rem;" onclick="startNewGame()">새 지휘관 출정 서약 (시작)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 1. GAME DATA TABLES ====================
+function getNextExp(lv) {
+  return 100 + (lv - 1) * 80;
+}
+
+const CLASSES = {
+  general: {
+    id: "general",
+    name: "무장형 (猛將)",
+    role: "정통 창·대도 돌격 딜탱",
+    stats: { str: 8, agi: 4, int: 3, vit: 9 },
+    mainAtk: "str",
+    passiveName: "배수의 진",
+    passiveDesc: "체력 30% 이하 시 받는 피해 20% 감소",
+    weapon: "wpn_01",
+    skills: [
+      { id: "sk_gen_1", name: "방패 밀치기", mp: 10, reqLv: 1, desc: "물리 피해 120% + 50% 확률 1턴 기절" },
+      { id: "sk_gen_2", name: "사기 진작", mp: 15, reqLv: 1, desc: "3턴간 자신 ATK +25%, DEF +20%" },
+      { id: "sk_gen_3", name: "일기당천", mp: 22, reqLv: 3, desc: "물리 피해 180% + 입힌 피해의 30% 체력 회복" }
+    ]
+  },
+  strategist: {
+    id: "strategist",
+    name: "모사형 (軍師)",
+    role: "화공·진법·치유 계략가",
+    stats: { str: 3, agi: 5, int: 10, vit: 6 },
+    mainAtk: "str",
+    passiveName: "운주유악",
+    passiveDesc: "적 처치 시 최대 기력의 15% 즉시 회복",
+    weapon: "wpn_03",
+    skills: [
+      { id: "sk_str_1", name: "화공 계략", mp: 15, reqLv: 1, desc: "계략 피해 150% + 35% 확률 2턴 화상" },
+      { id: "sk_str_2", name: "팔문금쇄진", mp: 18, reqLv: 1, desc: "2턴간 지략×2.0 피해 흡수 보호막 생성" },
+      { id: "sk_str_3", name: "청낭 치유술", mp: 22, reqLv: 3, desc: "즉시 지략×3.5+20 체력 회복 + 출혈/화상 해제" }
+    ]
+  },
+  ranger: {
+    id: "ranger",
+    name: "유협형 (遊俠)",
+    role: "치명타·출혈·반격 속공형",
+    stats: { str: 5, agi: 9, int: 5, vit: 5 },
+    mainAtk: "agi",
+    passiveName: "쾌도난마",
+    passiveDesc: "전투 첫 턴 공격 시 치명타 확률 +25%",
+    weapon: "wpn_02",
+    skills: [
+      { id: "sk_rng_1", name: "급소 찌르기", mp: 12, reqLv: 1, desc: "신법 기반 피해 130% + 2턴간 출혈 부여" },
+      { id: "sk_rng_2", name: "연막 투척", mp: 15, reqLv: 1, desc: "2턴간 회피율 +30% + 다음 1회 치명타 확정" },
+      { id: "sk_rng_3", name: "백보천양 연격", mp: 24, reqLv: 3, desc: "신법 기반 피해 75%로 3회 연속 타격 (타격마다 출혈 판정)" }
+    ]
+  },
+  taoist: {
+    id: "taoist",
+    name: "도사형 (道士)",
+    role: "부적 주술·도술 반격·기력 흡수",
+    stats: { str: 3, agi: 6, int: 9, vit: 6 },
+    mainAtk: "str",
+    passiveName: "태청도심",
+    passiveDesc: "부적·진법 보호막 유지 중 계략 공격력 +15%",
+    weapon: "wpn_08",
+    skills: [
+      { id: "sk_tao_1", name: "오뢰부(五雷符)", mp: 14, reqLv: 1, desc: "계략 피해 135% + 대상의 기력 10 흡수" },
+      { id: "sk_tao_2", name: "현무 호신부", mp: 16, reqLv: 1, desc: "2턴간 지략×1.5 보호막 + 피격 시 실피해 45% 반격" },
+      { id: "sk_tao_3", name: "삼매진화진", mp: 24, reqLv: 3, desc: "계략 피해 170% + 75% 확률 2턴 화상 + 체력 20 회복" }
+    ]
+  }
+};
+
+// 의용군 5병종 (창병대, 궁병, 노병, 의원, 도사)
+const TROOPS = {
+  spearmen: { id: "spearmen", name: "창병대", cost: 80, desc: "방어력(DEF) +3 상시 증가, 적 물리 피해 10% 경감" },
+  archers: { id: "archers", name: "궁병", cost: 85, desc: "매 턴 종료 시 적에게 신법(AGI) 35% 일제 사격 + 25% 출혈" },
+  crossbowmen: { id: "crossbowmen", name: "노병", cost: 95, desc: "매 턴 종료 시 적 방어 50% 무시 쇠뇌 사격 (무력+신법 25%)" },
+  physicians: { id: "physicians", name: "의원", cost: 100, desc: "매 턴 종료 시 체력 +8 회복 + 20% 확률 출혈·화상 1종 정화" },
+  taoist_corps: { id: "taoist_corps", name: "도사", cost: 100, desc: "매 턴 종료 시 기력 +4 회복 + 계략 공격력(MATK) +3 상시 증가" }
+};
+
+// 영입 가능 부장 9인 (주창, 요화, 간옹, 손건, 보즐, 감택, 이전, 우금, 악진)
+const DEPUTIES = {
+  zhou_cang: { id: "zhou_cang", name: "주창 (周倉)", cls: "무장형", cost: 140, skillName: "황천 철퇴 강타", desc: "물리 피해 120% + 40% 확률 1턴 기절 유발" },
+  liao_hua: { id: "liao_hua", name: "요화 (廖化)", cls: "유협형", cost: 140, skillName: "산악 기습 베기", desc: "치명타 확정 물리 피해 110% + 2턴간 출혈 부여" },
+  jian_yong: { id: "jian_yong", name: "간옹 (簡雍)", cls: "유협형", cost: 140, skillName: "유세가의 허실 찌르기", desc: "신법 기반 피해 110% + 2턴간 지휘관 회피율 +20%" },
+  sun_qian: { id: "sun_qian", name: "손건 (孫乾)", cls: "모사형", cost: 150, skillName: "온후한 군무 보급", desc: "체력 25 및 기력 12 즉시 회복 + 출혈·화상 해제" },
+  bu_zhi: { id: "bu_zhi", name: "보즐 (步騭)", cls: "모사형", cost: 150, skillName: "강동 학자의 화계", desc: "계략 피해 125% + 50% 확률 2턴간 화상 부여" },
+  kan_ze: { id: "kan_ze", name: "감택 (闞澤)", cls: "도사형", cost: 160, skillName: "오행 점술 부적", desc: "계략 피해 120% + 2턴간 18 수치 부적 보호막 생성" },
+  li_dian: { id: "li_dian", name: "이전 (李典)", cls: "무장형", cost: 150, skillName: "학구적 진형 정비", desc: "2턴간 지휘관 방어력 +20% 및 보호막 +12 부여" },
+  yu_jin: { id: "yu_jin", name: "우금 (于禁)", cls: "무장형", cost: 160, skillName: "엄격한 군율 호령", desc: "물리 피해 115% + 2턴간 적 공격력 15% 감소" },
+  yue_jin: { id: "yue_jin", name: "악진 (樂進)", cls: "무장형", cost: 160, skillName: "선등 돌격 참격", desc: "방어 40% 관통 물리 피해 130% (보스·방어 적 +20%)" }
+};
+
+// 병과 칭호 및 군공 등급 (보병 -> 궁병 -> 기병)
+const MILITARY_TITLES = [
+  { id: "inf_1", branch: "보병", name: "보병 · 오장 (伍長)", reqExp: 0, stipend: 10, hp: 10, atk: 0, matk: 0, def: 0, crit: 0, eva: 0, flee: 0, physRed: 0, desc: "기본 의용군 분대장 (최대 체력 +10)" },
+  { id: "inf_2", branch: "보병", name: "보병 · 십장 (什長)", reqExp: 250, stipend: 20, hp: 20, atk: 3, matk: 0, def: 2, crit: 0, eva: 0, flee: 0, physRed: 0, desc: "ATK +3, DEF +2, 최대 체력 +20" },
+  { id: "inf_3", branch: "보병", name: "보병 · 둔장 (屯長)", reqExp: 700, stipend: 35, hp: 40, atk: 6, matk: 0, def: 5, crit: 0, eva: 0, flee: 0, physRed: 0.10, desc: "ATK +6, DEF +5, 체력 +40, 물리 피해 10% 경감" },
+  { id: "arc_1", branch: "궁병", name: "궁병 · 재관 (材官)", reqExp: 1300, stipend: 50, hp: 25, atk: 7, matk: 5, def: 3, crit: 6, eva: 2, flee: 3, physRed: 0, desc: "ATK +7, MATK +5, 치명타 +6%, 회피 +2%" },
+  { id: "arc_2", branch: "궁병", name: "궁병 · 보궁수 (步弓手)", reqExp: 2200, stipend: 70, hp: 35, atk: 11, matk: 8, def: 4, crit: 10, eva: 4, flee: 5, physRed: 0, autoArrow: true, desc: "ATK +11, MATK +8, 치명타 +10%, 매 턴 화살 견제 사격(신법 30%)" },
+  { id: "cav_1", branch: "기병", name: "기병 · 기사 (騎士)", reqExp: 3500, stipend: 95, hp: 50, atk: 14, matk: 5, def: 6, crit: 8, eva: 6, flee: 10, physRed: 0, mountBonus: true, desc: "ATK +14, DEF +6, 회피 +6%, 도주 +10% (군마 공격력 1.5배)" },
+  { id: "cav_2", branch: "기병", name: "기병 · 마궁수 (馬弓手)", reqExp: 5200, stipend: 130, hp: 65, atk: 18, matk: 10, def: 8, crit: 12, eva: 10, flee: 15, physRed: 0, mountBonus: true, autoArrow: true, desc: "ATK +18, MATK +10, 치명타 +12%, 회피 +10%, 도주 +15%, 군마 1.5배 & 기마 사격" }
+];
+
+function getTitleObj(titleId) {
+  return MILITARY_TITLES.find(t => t.id === titleId) || MILITARY_TITLES[0];
+}
+
+function getHighestTitleForExp(cumExp) {
+  let best = MILITARY_TITLES[0];
+  for (const t of MILITARY_TITLES) {
+    if (cumExp >= t.reqExp) best = t;
+  }
+  return best;
+}
+
+// 군마 20종
+const MOUNTS = {
+  hrs_01: { id: "hrs_01", type: "mount", tier: "일반", name: "둔한 노새", atk: 1, eva: 1, flee: 3, buy: 180, sell: 70, desc: "ATK +1, 회피 +1%, 도주 +3%" },
+  hrs_02: { id: "hrs_02", type: "mount", tier: "일반", name: "야윈 역참마", atk: 1, eva: 2, flee: 5, buy: 210, sell: 85, desc: "ATK +1, 회피 +2%, 도주 +5%" },
+  hrs_03: { id: "hrs_03", type: "mount", tier: "일반", name: "갈색 밭갈이말", atk: 2, eva: 1, flee: 4, buy: 230, sell: 90, desc: "ATK +2, 회피 +1%, 도주 +4%" },
+  hrs_04: { id: "hrs_04", type: "mount", tier: "일반", name: "연산 토종마", atk: 2, eva: 2, flee: 5, buy: 250, sell: 100, desc: "ATK +2, 회피 +2%, 도주 +5%" },
+  hrs_05: { id: "hrs_05", type: "mount", tier: "일반", name: "회색 초원마", atk: 2, eva: 3, flee: 6, buy: 270, sell: 110, desc: "ATK +2, 회피 +3%, 도주 +6%" },
+  hrs_06: { id: "hrs_06", type: "mount", tier: "일반", name: "백점박이 순찰마", atk: 3, eva: 2, flee: 6, buy: 290, sell: 115, desc: "ATK +3, 회피 +2%, 도주 +6%" },
+  hrs_07: { id: "hrs_07", type: "mount", tier: "일반", name: "기주 군용마", atk: 3, eva: 3, flee: 5, buy: 310, sell: 125, desc: "ATK +3, 회피 +3%, 도주 +5%" },
+  hrs_08: { id: "hrs_08", type: "mount", tier: "일반", name: "병주 산악마", atk: 3, eva: 3, flee: 7, buy: 330, sell: 130, desc: "ATK +3, 회피 +3%, 도주 +7%" },
+  hrs_09: { id: "hrs_09", type: "mount", tier: "정예", name: "서량 철갑마", atk: 5, def: 2, eva: 2, flee: 6, coldImmune: true, buy: 450, sell: 180, desc: "ATK +5, DEF +2, 회피 +2%, 도주 +6% (서량 혹한 면역)" },
+  hrs_10: { id: "hrs_10", type: "mount", tier: "정예", name: "오환 돌격마", atk: 6, eva: 4, flee: 8, buy: 480, sell: 190, desc: "ATK +6, 회피 +4%, 도주 +8%" },
+  hrs_11: { id: "hrs_11", type: "mount", tier: "정예", name: "선비 질풍마", atk: 4, eva: 6, flee: 12, buy: 500, sell: 200, desc: "ATK +4, 회피 +6%, 도주 +12%" },
+  hrs_12: { id: "hrs_12", type: "mount", tier: "정예", name: "유주 흑총마", atk: 5, eva: 5, flee: 10, buy: 520, sell: 210, desc: "ATK +5, 회피 +5%, 도주 +10%" },
+  hrs_13: { id: "hrs_13", type: "mount", tier: "정예", name: "백마의종 준마", atk: 5, crit: 3, eva: 5, flee: 10, buy: 550, sell: 220, desc: "ATK +5, 치명타 +3%, 회피 +5%, 도주 +10%" },
+  hrs_14: { id: "hrs_14", type: "mount", tier: "정예", name: "남만 험로마", atk: 6, res: 5, eva: 4, flee: 9, buy: 560, sell: 225, desc: "ATK +6, 저항 +5%, 회피 +4%, 도주 +9%" },
+  hrs_15: { id: "hrs_15", type: "mount", tier: "정예", name: "대완 혈통마", atk: 7, eva: 5, flee: 11, buy: 600, sell: 240, desc: "ATK +7, 회피 +5%, 도주 +11%" },
+  hrs_16: { id: "hrs_16", type: "mount", tier: "희귀", name: "백학(白鶴)", atk: 8, matk: 5, eva: 8, flee: 16, coldImmune: true, buy: 850, sell: 340, desc: "ATK +8, MATK +5, 회피 +8%, 도주 +16%" },
+  hrs_17: { id: "hrs_17", type: "mount", tier: "희귀", name: "조황비전(爪黃飛電)", atk: 9, matk: 6, eva: 8, flee: 15, coldImmune: true, buy: 920, sell: 370, desc: "ATK +9, MATK +6, 회피 +8%, 도주 +15%" },
+  hrs_18: { id: "hrs_18", type: "mount", tier: "희귀", name: "절영(絕影)", atk: 9, eva: 11, flee: 20, coldImmune: true, buy: 980, sell: 390, desc: "ATK +9, 회피 +11%, 도주 +20% (그림자 회피)" },
+  hrs_19: { id: "hrs_19", type: "mount", tier: "희귀", name: "적로(的盧)", atk: 10, eva: 9, flee: 22, coldImmune: true, buy: 1050, sell: 420, desc: "ATK +10, 회피 +9%, 도주 +22% (위기 탈출)" },
+  hrs_20: { id: "hrs_20", type: "mount", tier: "전설", name: "적토마(赤兔馬)", atk: 14, crit: 5, eva: 10, flee: 25, coldImmune: true, buy: 1200, sell: 480, desc: "ATK +14, 치명타 +5%, 회피 +10%, 도주 +25%" }
+};
+
+const ITEMS = {
+  // Base & Shop Weapons
+  wpn_01: { id: "wpn_01", type: "weapon", name: "무딘 철창", rec: "무장형", atk: 5, buy: 30, sell: 10, desc: "무장형 초기 병장기 (ATK +5)" },
+  wpn_02: { id: "wpn_02", type: "weapon", name: "청동 비수", rec: "유협형", atk: 4, crit: 5, buy: 30, sell: 10, desc: "ATK +4, 치명타 +5% (유협 초기)" },
+  wpn_03: { id: "wpn_03", type: "weapon", name: "대나무 학우선", rec: "모사형", matk: 6, maxMp: 10, buy: 30, sell: 10, desc: "MATK +6, 최대 기력 +10 (모사 초기)" },
+  wpn_08: { id: "wpn_08", type: "weapon", name: "복숭아나무 법검", rec: "도사형", atk: 2, matk: 5, res: 5, buy: 30, sell: 10, desc: "ATK +2, MATK +5, 저항 +5% (도사 초기)" },
+  wpn_04: { id: "wpn_04", type: "weapon", name: "백련강 장창", rec: "무장형", atk: 11, maxHp: 15, buy: 110, sell: 45, desc: "ATK +11, 최대 체력 +15" },
+  wpn_05: { id: "wpn_05", type: "weapon", name: "어장검(魚腸劍)", rec: "유협형", atk: 9, crit: 10, bleedBonus: 2, buy: 115, sell: 45, desc: "ATK +9, 치명타 +10%, 출혈 피해 +2" },
+  wpn_06: { id: "wpn_06", type: "weapon", name: "백우 학우선", rec: "모사형", matk: 13, mpCostRed: 2, buy: 120, sell: 50, desc: "MATK +13, 계략 기력 소모 -2" },
+  wpn_09: { id: "wpn_09", type: "weapon", name: "칠성 청동법검", rec: "도사형", atk: 4, matk: 12, maxMp: 15, shieldBonus: 5, buy: 120, sell: 50, desc: "MATK +12, 기력 +15, 보호막 +5" },
+
+  // Region Drop Weapons
+  wpn_qinggang: { id: "wpn_qinggang", type: "weapon", name: "[1권역 명검] 청강검", rec: "유협/무장", atk: 13, armorPen: 0.25, buy: 0, sell: 95, desc: "ATK +13, 적 방어력 25% 무시" },
+  wpn_shuji: { id: "wpn_shuji", type: "weapon", name: "[2권역 장병] 수극", rec: "무장형", atk: 17, maxHp: 25, buy: 0, sell: 130, desc: "ATK +17, 최대 체력 +25" },
+  wpn_guding: { id: "wpn_guding", type: "weapon", name: "[3권역 명검] 고정도", rec: "유협형", atk: 16, crit: 15, bleedBonus: 3, buy: 0, sell: 145, desc: "ATK +16, 치명타 +15%, 출혈 피해 +3" },
+  wpn_sanjian: { id: "wpn_sanjian", type: "weapon", name: "[3권역 신병] 삼첨양인도", rec: "무장형", atk: 19, mpCostRed: 2, bossBonus: 1.15, buy: 0, sell: 160, desc: "ATK +19, 기력 소모 -2, 보스 피해 +15%" },
+  wpn_tiejili: { id: "wpn_tiejili", type: "weapon", name: "[4권역 중병] 철질여골타", rec: "무장형", atk: 24, stunChance: 0.30, buy: 0, sell: 220, desc: "ATK +24, 일반 공격 시 30% 확률 1턴 기절" },
+  wpn_liguang: { id: "wpn_liguang", type: "weapon", name: "[4권역 신궁] 이광궁", rec: "유협/도사", atk: 21, crit: 18, buy: 0, sell: 220, desc: "ATK +21, 치명타 +18%" },
+
+  // Armors
+  arm_01: { id: "arm_01", type: "armor", name: "거친 삼베 전포", def: 2, buy: 25, sell: 8, desc: "초기 방어구 (DEF +2)" },
+  arm_02: { id: "arm_02", type: "armor", name: "무두질 가죽 흉갑", def: 5, eva: 4, buy: 95, sell: 40, desc: "DEF +5, 회피율 +4%" },
+  arm_04: { id: "arm_04", type: "armor", name: "도사 비단 도포", def: 4, maxMp: 25, matk: 4, buy: 110, sell: 45, desc: "DEF +4, 최대 기력 +25, MATK +4" },
+  arm_03: { id: "arm_03", type: "armor", name: "현철 찰갑", def: 9, maxHp: 30, eva: -3, coldImmune: true, buy: 130, sell: 55, desc: "DEF +9, 최대 체력 +30, 회피 -3% (서량 혹한 면역)" },
+  arm_baiyin: { id: "arm_baiyin", type: "armor", name: "[4권역 보구] 백은사자투구", def: 14, maxHp: 40, res: 20, coldImmune: true, buy: 0, sell: 240, desc: "DEF +14, 체력 +40, 저항 +20%, 서량 혹한·모래폭풍 면역" },
+
+  // Accessories & Secret Manuals
+  acc_01: { id: "acc_01", type: "accessory", name: "이리 이빨 부적", atk: 3, crit: 3, buy: 75, sell: 30, desc: "ATK +3, 치명타 확률 +3%" },
+  acc_02: { id: "acc_02", type: "accessory", name: "청동 호신경", def: 2, res: 15, buy: 80, sell: 32, desc: "DEF +2, 상태이상 저항 +15%" },
+  acc_03: { id: "acc_03", type: "accessory", name: "태평도 옥패", def: 1, matk: 3, regenMp: 2, buy: 85, sell: 35, desc: "DEF +1, MATK +3, 매 턴 기력 2 재생" },
+  acc_taiping: { id: "acc_taiping", type: "accessory", name: "[1권역 비서] 태평요술서", matk: 11, maxMp: 25, magicMult: 1.10, buy: 0, sell: 110, desc: "MATK +11, 최대 기력 +25, 계략 위력 +10%" },
+  acc_wuzi: { id: "acc_wuzi", type: "accessory", name: "[2권역 병서] 오자병법", atk: 6, def: 5, armyBonus: 1.25, buy: 0, sell: 150, desc: "ATK +6, DEF +5, 의용군 병종 및 부장 협공 위력 +25%" },
+  acc_qingling: { id: "acc_qingling", type: "accessory", name: "[5권역 전설] 태평청령도", matk: 22, regenHp: 8, regenMp: 6, mpCostRed: 3, buy: 0, sell: 350, desc: "MATK +22, 매 턴 HP 8/MP 6 재생, 기술 소모 -3" },
+  acc_shangjun: { id: "acc_shangjun", type: "accessory", name: "[5권역 전설] 상군서", atk: 20, def: 8, critMult: 2.0, buy: 0, sell: 350, desc: "ATK +20, DEF +8, 치명타 피해 2.0배 증폭" },
+
+  // Consumables & Special Materials
+  pot_hp_s: { id: "pot_hp_s", type: "consumable", name: "금창약", buy: 20, sell: 8, desc: "체력 55 즉시 회복" },
+  pot_hp_l: { id: "pot_hp_l", type: "consumable", name: "대환단", buy: 55, sell: 22, desc: "체력 130 즉시 회복" },
+  pot_mp_s: { id: "pot_mp_s", type: "consumable", name: "청심단", buy: 25, sell: 10, desc: "기력 35 즉시 회복" },
+  pot_ant: { id: "pot_ant", type: "consumable", name: "해독 환약", buy: 15, sell: 6, desc: "출혈 및 화상 즉시 해제 + 체력 15 회복" },
+  item_bomb: { id: "item_bomb", type: "consumable", name: "화공 유황탄", buy: 40, sell: 16, desc: "[전투용] 방어 무시 25 고정 피해 + 2턴 화상" },
+
+  mat_stone: { id: "mat_stone", type: "material", name: "백련 제련석", buy: 35, sell: 15, desc: "관영 대장간에서 장비 제련(+1~+5)에 사용" },
+  mat_shard: { id: "mat_shard", type: "material", name: "고대의 파편", buy: 0, sell: 25, desc: "10개 수집 시 야간에 5권역 [심야 비경] 개방" },
+  key_boat: { id: "key_boat", type: "key", name: "강동 도선 통행패", buy: 250, sell: 100, desc: "3권역 [강동 수변 지대] 출정 필수 선박 증서" },
+
+  // Loot
+  loot_band: { id: "loot_band", type: "loot", name: "누런 두건 조각", buy: 0, sell: 12, desc: "황건 잔당 표식 (매각용)" },
+  loot_tally: { id: "loot_tally", type: "loot", name: "태평도 나무 부적", buy: 0, sell: 20, desc: "주술 목패 (매각용)" },
+  loot_seal: { id: "loot_seal", type: "loot", name: "장수의 병부 인장", buy: 0, sell: 42, desc: "정예 지휘관 인장 (매각용)" },
+  loot_core: { id: "loot_core", type: "loot", name: "금서 비급 궤짝", buy: 0, sell: 85, desc: "권역 수괴 전리품 (매각용)" },
+
+  ...MOUNTS
+};
+
+const ENEMIES = {
+  // 1권역: 중원 평야
+  z1_bandit: { id: "z1_bandit", name: "황건 도적떼", lv: 1, maxHp: 65, atk: 14, def: 3, agi: 7, exp: 35, goldMin: 15, goldMax: 24, drops: [{ id: "loot_band", chance: 1.0 }] },
+  z1_deserter: { id: "z1_deserter", name: "탈영병 약탈단", lv: 2, maxHp: 80, atk: 16, def: 5, agi: 6, exp: 42, goldMin: 20, goldMax: 30, drops: [{ id: "loot_band", chance: 0.8 }, { id: "pot_hp_s", chance: 0.3 }] },
+  z1_wolf: { id: "z1_wolf", name: "야생 늑대 무리", lv: 2, maxHp: 70, atk: 17, def: 3, agi: 11, exp: 40, goldMin: 18, goldMax: 26, drops: [{ id: "mat_shard", chance: 0.25 }] },
+  boss_z1_a: { id: "boss_z1_a", name: "[중간보스] 황건 잔당 대현량사", lv: 4, isBoss: true, isTaoist: true, maxHp: 175, atk: 22, def: 7, agi: 8, exp: 110, goldMin: 75, goldMax: 95, drops: [{ id: "acc_taiping", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+  boss_z1_b: { id: "boss_z1_b", name: "[중간보스] 조조군 호표기 척후대장", lv: 4, isBoss: true, maxHp: 190, atk: 24, def: 9, agi: 9, exp: 115, goldMin: 80, goldMax: 100, drops: [{ id: "wpn_qinggang", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
+
+  // 2권역: 산악·변경 지대
+  z2_heishan: { id: "z2_heishan", name: "흑산 척후병", lv: 6, maxHp: 135, atk: 25, def: 8, agi: 12, exp: 75, goldMin: 35, goldMax: 48, drops: [{ id: "loot_tally", chance: 0.9 }, { id: "mat_stone", chance: 0.35 }] },
+  z2_tiger: { id: "z2_tiger", name: "산악 맹호", lv: 7, maxHp: 150, atk: 30, def: 7, agi: 14, exp: 85, goldMin: 40, goldMax: 55, drops: [{ id: "mat_shard", chance: 0.4 }] },
+  z2_guard: { id: "z2_guard", name: "관도 잔존 수비병", lv: 7, maxHp: 170, atk: 24, def: 15, agi: 5, exp: 85, goldMin: 42, goldMax: 58, drops: [{ id: "loot_seal", chance: 0.5 }, { id: "mat_stone", chance: 0.4 }] },
+  boss_z2_a: { id: "boss_z2_a", name: "[중간보스] 흑산적 수괴", lv: 8, isBoss: true, maxHp: 280, atk: 33, def: 14, agi: 11, exp: 190, goldMin: 130, goldMax: 160, drops: [{ id: "wpn_shuji", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
+  boss_z2_b: { id: "boss_z2_b", name: "[중간보스] 위나라 중앙군 교관", lv: 8, isBoss: true, maxHp: 295, atk: 34, def: 16, agi: 10, exp: 200, goldMin: 140, goldMax: 170, drops: [{ id: "acc_wuzi", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+
+  // 3권역: 강동 수변 지대
+  z3_pirate: { id: "z3_pirate", name: "강동 수적 조졸", lv: 7, maxHp: 145, atk: 27, def: 9, agi: 15, exp: 85, goldMin: 42, goldMax: 58, drops: [{ id: "loot_tally", chance: 0.9 }, { id: "mat_shard", chance: 0.35 }] },
+  z3_viper: { id: "z3_viper", name: "늪지 독사떼", lv: 7, maxHp: 130, atk: 28, def: 7, agi: 13, exp: 85, goldMin: 38, goldMax: 52, drops: [{ id: "pot_ant", chance: 0.5 }, { id: "mat_stone", chance: 0.35 }] },
+  z3_turtle: { id: "z3_turtle", name: "수변 현무거북", lv: 8, physResist: 0.5, magicWeak: 1.4, maxHp: 185, atk: 25, def: 22, agi: 4, exp: 95, goldMin: 48, goldMax: 65, drops: [{ id: "mat_stone", chance: 0.5 }, { id: "mat_shard", chance: 0.45 }] },
+  boss_z3_a: { id: "boss_z3_a", name: "[중간보스] 강동 수적 두목", lv: 9, isBoss: true, maxHp: 300, atk: 35, def: 14, agi: 15, exp: 210, goldMin: 150, goldMax: 180, drops: [{ id: "wpn_guding", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+  boss_z3_b: { id: "boss_z3_b", name: "[중간보스] 원소군 하북 선봉장", lv: 9, isBoss: true, maxHp: 320, atk: 37, def: 17, agi: 11, exp: 220, goldMin: 160, goldMax: 190, drops: [{ id: "wpn_sanjian", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
+
+  // 4권역: 서량·북방 변방
+  z4_cavalry: { id: "z4_cavalry", name: "서량 유랑 기병", lv: 10, maxHp: 230, atk: 40, def: 17, agi: 16, exp: 145, goldMin: 75, goldMax: 95, drops: [{ id: "loot_seal", chance: 0.8 }, { id: "mat_stone", chance: 0.5 }] },
+  z4_xiongnu: { id: "z4_xiongnu", name: "흉노 사냥꾼", lv: 10, maxHp: 210, atk: 42, def: 14, agi: 19, exp: 145, goldMin: 75, goldMax: 95, drops: [{ id: "mat_shard", chance: 0.6 }] },
+  z4_scorpion: { id: "z4_scorpion", name: "사막 전갈 군단", lv: 11, maxHp: 250, atk: 39, def: 22, agi: 10, exp: 155, goldMin: 80, goldMax: 105, drops: [{ id: "mat_stone", chance: 0.6 }, { id: "mat_shard", chance: 0.5 }] },
+  boss_z4_a: { id: "boss_z4_a", name: "[중간보스] 서량 정예 철기장", lv: 12, isBoss: true, maxHp: 440, atk: 48, def: 23, agi: 14, exp: 340, goldMin: 240, goldMax: 290, drops: [{ id: "wpn_tiejili", chance: 0.5 }, { id: "arm_baiyin", chance: 0.5 }] },
+  boss_z4_b: { id: "boss_z4_b", name: "[중간보스] 서역 마적단 대두목", lv: 12, isBoss: true, maxHp: 410, atk: 46, def: 18, agi: 20, exp: 330, goldMin: 250, goldMax: 300, drops: [{ id: "hrs_18", chance: 0.65 }, { id: "loot_core", chance: 1.0 }] },
+  boss_z4_c: { id: "boss_z4_c", name: "[중간보스] 북방 흉노 선우 친위장", lv: 12, isBoss: true, maxHp: 430, atk: 50, def: 19, agi: 18, exp: 350, goldMin: 250, goldMax: 300, drops: [{ id: "wpn_liguang", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+
+  // 5권역: 심야 비경·이계 영역
+  z5_fanatic: { id: "z5_fanatic", name: "태평도 광신도", lv: 13, isTaoist: true, maxHp: 260, atk: 46, def: 15, agi: 15, exp: 190, goldMin: 100, goldMax: 130, drops: [{ id: "loot_core", chance: 0.5 }] },
+  z5_wraith: { id: "z5_wraith", name: "원혼 병사", lv: 13, physResist: 0.5, magicWeak: 1.3, maxHp: 280, atk: 48, def: 20, agi: 16, exp: 200, goldMin: 110, goldMax: 140, drops: [{ id: "mat_stone", chance: 0.7 }] },
+  z5_mirror: { id: "z5_mirror", name: "타락한 지휘관 환영", lv: 14, isMirror: true, maxHp: 320, atk: 50, def: 20, agi: 18, exp: 230, goldMin: 120, goldMax: 150, drops: [{ id: "loot_core", chance: 0.7 }] },
+  boss_z5_bocai: { id: "boss_z5_bocai", name: "[최종 수괴] 태평도 비밀 교주 파재", lv: 15, isBoss: true, isTaoist: true, maxHp: 620, atk: 58, def: 24, agi: 17, exp: 600, goldMin: 450, goldMax: 550, drops: [{ id: "acc_qingling", chance: 0.5 }, { id: "acc_shangjun", chance: 0.5 }, { id: "loot_core", chance: 1.0 }] }
+};
+
+const DEFAULT_NPC_RANKINGS = [
+  { name: "조조(맹덕)", cls: "모사형", lv: 14, exp: 7800, bossKills: 6 },
+  { name: "하후돈(원랑)", cls: "무장형", lv: 12, exp: 5400, bossKills: 4 },
+  { name: "좌자(원방)", cls: "도사형", lv: 11, exp: 4600, bossKills: 3 },
+  { name: "조운(자룡)", cls: "유협형", lv: 10, exp: 3700, bossKills: 2 },
+  { name: "전위(악래)", cls: "무장형", lv: 8, exp: 2300, bossKills: 1 },
+  { name: "곽가(봉효)", cls: "모사형", lv: 6, exp: 1450, bossKills: 1 },
+  { name: "우길(선인)", cls: "도사형", lv: 4, exp: 720, bossKills: 0 }
+];
+
+// ==================== 2. GAME STATE ====================
+const SAVE_KEY = "yellow_sky_oath_save_v2";
+const RANK_KEY = "yellow_sky_oath_ranks_v2";
+const NPC_RANK_KEY = "yellow_sky_oath_npc_ranks_v2";
+
+function getNpcRankings() {
+  try {
+    const raw = localStorage.getItem(NPC_RANK_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULT_NPC_RANKINGS.map(n => ({ ...n }));
+}
+
+function advanceNpcRankings() {
+  const npcs = getNpcRankings();
+  let topGainer = null;
+  let maxGain = 0;
+
+  npcs.forEach(npc => {
+    const gain = Math.floor(Math.random() * 151) + 30; // +30 ~ +180
+    npc.exp += gain;
+    if (gain > maxGain) {
+      maxGain = gain;
+      topGainer = npc;
+    }
+    let reqCum = 0;
+    let calcLv = 1;
+    while (true) {
+      const nextReq = getNextExp(calcLv);
+      if (npc.exp >= reqCum + nextReq) {
+        reqCum += nextReq;
+        calcLv += 1;
+      } else {
+        break;
+      }
+    }
+    npc.lv = Math.max(npc.lv, calcLv);
+    if (gain >= 145 && Math.random() < 0.35) {
+      npc.bossKills += 1;
+    }
+  });
+
+  localStorage.setItem(NPC_RANK_KEY, JSON.stringify(npcs));
+  if (topGainer) {
+    addLog(`📣 <b>[중원 전보]</b> 타 방면에서 출정한 <b>${topGainer.name}</b> 장군이 전공을 세워 공적 <b>+${maxGain}</b>을 추가했습니다!`, "event");
+  }
+}
+
+let state = null;
+let selectedClassId = "general";
+let currentTab = "expedition";
+let marketStock = [];
+
+function createInitialState(username, classId) {
+  const cls = CLASSES[classId];
+  const st = {
+    username: username || "무명 의용군",
+    classId: classId,
+    lv: 1,
+    exp: 0,
+    cumExp: 0,
+    meritPoints: 0,
+    titleId: "inf_1",
+    statPts: 0,
+    gold: 80,
+    expeditionCount: 0,
+    stats: { ...cls.stats },
+    equip: {
+      weapon: cls.weapon,
+      armor: "arm_01",
+      accessory: null,
+      mount: null
+    },
+    refine: {
+      weapon: 0,
+      armor: 0,
+      accessory: 0
+    },
+    troop: null,
+    deputy: null,
+    inventory: [
+      { id: "pot_hp_s", qty: 2 }
+    ],
+    hp: 100,
+    mp: 50,
+    statuses: {
+      bleed: 0,
+      burn: 0,
+      stun: 0,
+      shield: 0,
+      shieldTurns: 0,
+      counterRatio: 0,
+      counterTurns: 0,
+      atkBuffTurns: 0,
+      defBuffTurns: 0,
+      evaBuffTurns: 0,
+      guaranteedCrit: false,
+      enemyAtkDebuffTurns: 0
+    },
+    nextBattleBleed: false,
+    nextBattleAtkBuff: false,
+    zoneClear: { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 },
+    expedition: null,
+    combat: null,
+    duel: null,
+    pendingEvent: null
+  };
+  const derived = getDerivedStats(st);
+  st.hp = derived.maxHp;
+  st.mp = derived.maxMp;
+  return st;
+}
+
+function isNightTime(st = state) {
+  return st && (st.expeditionCount % 3 === 2);
+}
+
+function getItemCount(itemId, st = state) {
+  const found = st.inventory.find(i => i.id === itemId);
+  return found ? found.qty : 0;
+}
+
+// ==================== 3. MATH & FORMULAS ====================
+function getDerivedStats(st = state) {
+  const cls = CLASSES[st.classId];
+  const wpn = st.equip.weapon ? ITEMS[st.equip.weapon] : {};
+  const arm = st.equip.armor ? ITEMS[st.equip.armor] : {};
+  const acc = st.equip.accessory ? ITEMS[st.equip.accessory] : {};
+  const mnt = st.equip.mount ? ITEMS[st.equip.mount] : {};
+
+  const refWpn = (st.refine?.weapon || 0) * 3;
+  const refArm = (st.refine?.armor || 0) * 2;
+  const refAcc = (st.refine?.accessory || 0) * 2;
+
+  const titleObj = getTitleObj(st.titleId);
+  const mountAtkMult = titleObj.mountBonus ? 1.5 : 1.0;
+  const effMountAtk = Math.round((mnt.atk || 0) * mountAtkMult);
+
+  const bonusHp = (wpn.maxHp || 0) + (arm.maxHp || 0) + (acc.maxHp || 0) + (titleObj.hp || 0);
+  const bonusMp = (wpn.maxMp || 0) + (arm.maxMp || 0) + (acc.maxMp || 0);
+  const bonusAtk = (wpn.atk || 0) + (arm.atk || 0) + (acc.atk || 0) + effMountAtk + (st.equip.weapon ? refWpn : 0) + (st.equip.accessory ? refAcc : 0) + (titleObj.atk || 0);
+  const bonusMatk = (wpn.matk || 0) + (arm.matk || 0) + (acc.matk || 0) + (mnt.matk || 0) + (st.equip.weapon && wpn.matk ? refWpn : 0) + (st.equip.accessory && acc.matk ? refAcc : 0) + (titleObj.matk || 0);
+  const bonusDef = (wpn.def || 0) + (arm.def || 0) + (acc.def || 0) + (mnt.def || 0) + (st.equip.armor ? refArm : 0) + (titleObj.def || 0);
+  const bonusCrit = (wpn.crit || 0) + (arm.crit || 0) + (acc.crit || 0) + (mnt.crit || 0) + (titleObj.crit || 0);
+  const bonusEva = (wpn.eva || 0) + (arm.eva || 0) + (acc.eva || 0) + (mnt.eva || 0) + (titleObj.eva || 0);
+  const bonusRes = (wpn.res || 0) + (arm.res || 0) + (acc.res || 0) + (mnt.res || 0);
+
+  const maxHp = 50 + (st.stats.vit * 10) + (st.stats.str * 2) + bonusHp;
+  const maxMp = 20 + (st.stats.int * 8) + bonusMp;
+
+  const mainVal = cls.mainAtk === "agi" ? st.stats.agi : st.stats.str;
+  let atk = bonusAtk + (mainVal * 2);
+  let matk = bonusMatk + (st.stats.int * 2.5);
+  let def = bonusDef + Math.floor(st.stats.vit * 1.2);
+
+  // Troop Passive Bonuses
+  if (st.troop === "spearmen") def += 3;
+  if (st.troop === "taoist_corps") matk += 3;
+
+  // Zone Environmental Effects
+  const curZone = st.expedition ? st.expedition.zone : 0;
+  if (curZone === 1 && st.equip.mount) {
+    atk = Math.round(atk * 1.10);
+  }
+  if (curZone === 3) {
+    atk = Math.round(atk * 0.85);
+    if (st.classId === "strategist" || st.classId === "taoist" || st.troop === "taoist_corps") {
+      matk = Math.round(matk * 1.25);
+    }
+  }
+
+  // Active combat buffs/debuffs
+  if (st.statuses.atkBuffTurns > 0) atk = Math.round(atk * 1.25);
+  if (st.statuses.enemyAtkDebuffTurns > 0) atk = Math.round(atk * 0.80);
+  if (st.nextBattleAtkBuff && st.combat) atk = Math.round(atk * 1.15);
+  if (st.statuses.burn > 0) {
+    atk = Math.round(atk * 0.90);
+    matk = Math.round(matk * 0.90);
+  }
+  if (st.statuses.defBuffTurns > 0) def = Math.round(def * 1.20);
+
+  if (st.classId === "taoist" && st.statuses.shield > 0) {
+    matk = Math.round(matk * 1.15);
+  }
+
+  let crit = Math.min(75, 5 + st.stats.agi * 1.5 + bonusCrit);
+  if (curZone === 2 && st.classId === "ranger") crit = Math.min(85, crit + 10);
+  if (st.classId === "ranger" && st.combat && st.combat.turn === 1) {
+    crit = Math.min(90, crit + 25);
+  }
+
+  let eva = Math.min(60, Math.max(0, st.stats.agi * 1.2 + bonusEva));
+  if (curZone === 2) eva = Math.max(0, eva - 5);
+  if (curZone === 3) eva = Math.max(0, eva - 15);
+  if (st.statuses.evaBuffTurns > 0) eva = Math.min(80, eva + 30);
+
+  const res = Math.min(85, (st.stats.vit * 2) + bonusRes);
+  const fleeBonus = (mnt.flee || 0) + (titleObj.flee || 0);
+  const refineMpRed = ((st.refine?.weapon >= 5 || st.refine?.accessory >= 5) ? 1 : 0);
+  const mpCostRed = (wpn.mpCostRed || 0) + (acc.mpCostRed || 0) + refineMpRed;
+
+  return { maxHp, maxMp, atk, matk, def, crit, eva, res, fleeBonus, mpCostRed, wpn, arm, acc, mnt };
+}
+
+// ==================== 4. LOGGING & SAVE/LOAD ====================
+function addLog(msg, type = "") {
+  const box = document.getElementById("ui-log");
+  const div = document.createElement("div");
+  div.className = "log-entry " + (type ? "log-" + type : "");
+  div.innerHTML = msg;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function clearLog() {
+  document.getElementById("ui-log").innerHTML = "";
+}
+
+const FIREBASE_DB_URL = "https://ashen-oath-rank-default-rtdb.firebaseio.com";
+let cloudSaveTimer = null;
+let cloudRanksCache = [];
+
+function sanitizeFirebaseKey(name) {
+  return encodeURIComponent(name.trim()).replace(/\./g, "%2E");
+}
+
+function syncToFirebase() {
+  if (!state || !state.username) return;
+  const key = sanitizeFirebaseKey(state.username);
+  const totalBosses = (state.zoneClear.z1 || 0) + (state.zoneClear.z2 || 0) + (state.zoneClear.z3 || 0) + (state.zoneClear.z4 || 0) + (state.zoneClear.z5 || 0);
+
+  // 1. Save full player state
+  fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/saves/${key}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...state, updatedAt: Date.now() })
+  }).catch(() => {});
+
+  // 2. Save ranking summary
+  const rankPayload = {
+    name: state.username,
+    cls: CLASSES[state.classId].name.split(" ")[0],
+    titleId: state.titleId,
+    lv: state.lv,
+    exp: state.cumExp,
+    bossKills: totalBosses,
+    updatedAt: Date.now()
+  };
+  fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/rankings/${key}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(rankPayload)
+  }).then(() => fetchCloudRankings()).catch(() => {});
+}
+
+function fetchCloudRankings() {
+  fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/rankings.json`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && typeof data === "object") {
+        cloudRanksCache = Object.values(data);
+        updateRankingBoard(true);
+      }
+    })
+    .catch(() => {});
+}
+
+function autoSave() {
+  if (!state) return;
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  updateRankingBoard();
+  const ind = document.getElementById("save-indicator");
+  ind.textContent = "● 실시간 저장됨 (" + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}) + ")";
+
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(syncToFirebase, 300);
+}
+
+function manualSave() {
+  autoSave();
+  addLog("현재 지휘 기록이 브라우저에 안전하게 저장되었습니다.", "sys");
+}
+
+function loadSavedGame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return false;
+  try {
+    state = JSON.parse(raw);
+    if (!state.refine) state.refine = { weapon: 0, armor: 0, accessory: 0 };
+    if (!state.zoneClear.z4) { state.zoneClear.z4 = 0; state.zoneClear.z5 = 0; }
+    if (!state.titleId) state.titleId = getHighestTitleForExp(state.cumExp || 0).id;
+    if (state.meritPoints === undefined) state.meritPoints = state.cumExp || 0;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function resetGamePrompt() {
+  if (confirm("현재 진행 상황을 초기화하고 새 지휘관으로 출정하시겠습니까?")) {
+    localStorage.removeItem(SAVE_KEY);
+    state = null;
+    openStartModal();
+  }
+}
+
+// ==================== 5. RANKING BOARD ====================
+function updateRankingBoard() {
+  let savedRanks = [];
+  try {
+    savedRanks = JSON.parse(localStorage.getItem(RANK_KEY)) || [];
+  } catch (e) { savedRanks = []; }
+
+  if (state) {
+    const idx = savedRanks.findIndex(r => r.name === state.username);
+    const totalBosses = (state.zoneClear.z1 || 0) + (state.zoneClear.z2 || 0) + (state.zoneClear.z3 || 0) + (state.zoneClear.z4 || 0) + (state.zoneClear.z5 || 0);
+    const entry = {
+      name: state.username,
+      cls: CLASSES[state.classId].name.split(" ")[0],
+      lv: state.lv,
+      exp: state.cumExp,
+      bossKills: totalBosses
+    };
+    if (idx >= 0) savedRanks[idx] = entry;
+    else savedRanks.push(entry);
+    localStorage.setItem(RANK_KEY, JSON.stringify(savedRanks));
+  }
+
+  const combined = [...getNpcRankings()];
+  [...cloudRanksCache, ...savedRanks].forEach(sr => {
+    if (!sr || !sr.name) return;
+    const existing = combined.findIndex(c => c.name === sr.name);
+    if (existing >= 0) {
+      if ((sr.exp || 0) >= (combined[existing].exp || 0)) combined[existing] = sr;
+    } else {
+      combined.push(sr);
+    }
+  });
+
+  combined.sort((a, b) => (b.exp - a.exp) || (b.bossKills - a.bossKills));
+
+  const listEl = document.getElementById("ui-ranking");
+  listEl.innerHTML = combined.slice(0, 10).map((r, i) => {
+    const isMe = state && r.name === state.username;
+    const rTitle = isMe ? getTitleObj(state.titleId).name.split(" (")[0] : getHighestTitleForExp(r.exp).name.split(" (")[0];
+    return `
+      <div class="rank-row ${isMe ? 'me' : ''}">
+        <div style="display:flex; align-items:center;">
+          <span class="rank-num">${i + 1}위</span>
+          <div>
+            <div style="font-weight:bold; color:${isMe ? 'var(--accent-yellow)' : 'var(--text-main)'};">
+              ${r.name} <span style="font-size:0.73rem; color:var(--accent-green);">[${rTitle}]</span>
+            </div>
+            <div style="font-size:0.73rem; color:var(--text-muted);">Lv.${r.lv} · 수괴 토벌 ${r.bossKills}회</div>
+          </div>
+        </div>
+        <div style="font-weight:bold; color:var(--accent-yellow);">${r.exp} 공적</div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ==================== 6. INVENTORY, EQUIP & REFINE ====================
+function addItem(itemId, qty = 1) {
+  const existing = state.inventory.find(i => i.id === itemId);
+  if (existing) existing.qty += qty;
+  else state.inventory.push({ id: itemId, qty });
+}
+
+function removeItem(itemId, qty = 1) {
+  const idx = state.inventory.findIndex(i => i.id === itemId);
+  if (idx < 0) return false;
+  state.inventory[idx].qty -= qty;
+  if (state.inventory[idx].qty <= 0) state.inventory.splice(idx, 1);
+  return true;
+}
+
+function equipItem(itemId) {
+  const item = ITEMS[itemId];
+  if (!item) return;
+  const slot = item.type;
+  if (!["weapon", "armor", "accessory", "mount"].includes(slot)) return;
+
+  removeItem(itemId, 1);
+  if (state.equip[slot]) {
+    addItem(state.equip[slot], 1);
+  }
+  state.equip[slot] = itemId;
+  if (state.refine[slot] !== undefined) state.refine[slot] = 0;
+
+  const d = getDerivedStats();
+  state.hp = Math.min(state.hp, d.maxHp);
+  state.mp = Math.min(state.mp, d.maxMp);
+  addLog(`[${item.name}]을(를) 장착했습니다.`, "sys");
+  autoSave();
+  renderAll();
+}
+
+function refineSlot(slot) {
+  if (!state.equip[slot]) return addLog("해당 부위에 착용 중인 장비가 없습니다.", "sys");
+  const curLv = state.refine[slot] || 0;
+  if (curLv >= 5) return addLog("이미 최고 제련 단계(+5강)에 도달했습니다.", "sys");
+
+  const costGold = curLv < 2 ? 40 : (curLv < 4 ? 80 : 150);
+  const costStone = curLv < 2 ? 1 : (curLv < 4 ? 2 : 3);
+  const chance = curLv < 2 ? 90 : (curLv < 4 ? 70 : 50);
+
+  if (state.gold < costGold) return addLog(`제련 비용(${costGold}전)이 부족합니다.`, "sys");
+  if (getItemCount("mat_stone") < costStone) return addLog(`백련 제련석(${costStone}개)이 부족합니다.`, "sys");
+
+  state.gold -= costGold;
+  removeItem("mat_stone", costStone);
+
+  const it = ITEMS[state.equip[slot]];
+  if (Math.random() * 100 < chance) {
+    state.refine[slot] = curLv + 1;
+    addLog(`⚒️ <b>제련 성공!</b> [${it.name}]이(가) <b>+${state.refine[slot]}강</b>으로 단련되었습니다!`, "heal");
+  } else {
+    addLog(`💨 제련에 실패하여 재료만 소모되었습니다. (장비는 파괴되지 않았습니다)`, "dmg");
+  }
+  autoSave();
+  renderAll();
+}
+
+function useConsumable(itemId) {
+  const item = ITEMS[itemId];
+  if (!item || item.type !== "consumable") return;
+  const d = getDerivedStats();
+  const healMult = (state.expedition && state.expedition.zone === 5) ? 0.5 : 1.0;
+
+  if (itemId === "item_bomb") {
+    if (!state.combat) return addLog("화공 유황탄은 전투 중에만 투척할 수 있습니다.", "sys");
+    removeItem(itemId, 1);
+    const enemy = state.combat.enemy;
+    enemy.hp = Math.max(0, enemy.hp - 25);
+    enemy.burnTurns = 2;
+    addLog(`💣 <b>화공 유황탄</b> 투척! ${enemy.name}에게 방어 무시 <b>25</b> 고정 피해 및 2턴간 화상 부여!`, "dmg");
+    if (enemy.hp <= 0) return winCombat();
+    enemyTurn();
+    return;
+  }
+
+  removeItem(itemId, 1);
+  if (itemId === "pot_hp_s" || itemId === "pot_hp_l") {
+    const base = itemId === "pot_hp_s" ? 55 : 130;
+    const heal = Math.min(d.maxHp - state.hp, Math.round(base * healMult));
+    state.hp += heal;
+    addLog(`🧪 <b>${item.name}</b> 복용! 체력을 <b>${heal}</b> 회복했습니다.`, "heal");
+  } else if (itemId === "pot_mp_s") {
+    const rec = Math.min(d.maxMp - state.mp, 35);
+    state.mp += rec;
+    addLog(`💊 <b>청심단</b> 복용! 기력을 <b>${rec}</b> 회복했습니다.`, "heal");
+  } else if (itemId === "pot_ant") {
+    state.statuses.bleed = 0;
+    state.statuses.burn = 0;
+    const heal = Math.min(d.maxHp - state.hp, Math.round(15 * healMult));
+    state.hp += heal;
+    addLog(`🌿 <b>해독 환약</b> 복용! 출혈·화상 해제 및 체력 <b>${heal}</b> 회복!`, "heal");
+  }
+
+  autoSave();
+  renderAll();
+}
+
+function addStat(statKey) {
+  if (state.statPts <= 0) return;
+  state.stats[statKey] += 1;
+  state.statPts -= 1;
+  const d = getDerivedStats();
+  if (statKey === "vit" || statKey === "str") state.hp = Math.min(d.maxHp, state.hp + 10);
+  if (statKey === "int") state.mp = Math.min(d.maxMp, state.mp + 8);
+  autoSave();
+  renderAll();
+}
+
+function gainExp(amount) {
+  const prevBest = getHighestTitleForExp(state.cumExp);
+  state.exp += amount;
+  state.cumExp += amount;
+  state.meritPoints = (state.meritPoints || 0) + amount;
+  const newBest = getHighestTitleForExp(state.cumExp);
+  if (newBest.id !== prevBest.id) {
+    addLog(`🎖️ <b>[군공 승급 해금!]</b> 누적 공적 ${state.cumExp} 달성으로 <b>[${newBest.name}]</b> 병과 칭호가 개방되었습니다! (관청에서 전직 가능)`, "sys");
+  }
+  while (state.exp >= getNextExp(state.lv)) {
+    state.exp -= getNextExp(state.lv);
+    state.lv += 1;
+    state.statPts += 3;
+    const d = getDerivedStats();
+    state.hp = d.maxHp;
+    state.mp = d.maxMp;
+    addLog(`🎉 <b>승급! 등급 Lv.${state.lv} 달성!</b> 자유 능력치 +3pt 획득 및 체력·기력이 100% 회복되었습니다!`, "sys");
+    if (state.lv === 3) {
+      const ult = CLASSES[state.classId].skills.find(s => s.reqLv === 3);
+      addLog(`🔥 <b>필살 비기 해금: [${ult.name}]</b>을(를) 이제 전투에서 사용할 수 있습니다!`, "sys");
+    }
+  }
+}
+
+// ==================== 7. TOWN FACILITIES, OFFICE, TROOPS, DEPUTIES & MARKET ====================
+function refreshMarketStock() {
+  const pool = Object.keys(MOUNTS);
+  const shuffled = pool.sort(() => 0.5 - Math.random());
+  marketStock = shuffled.slice(0, 3);
+}
+
+function changeMilitaryTitle(titleId) {
+  const t = getTitleObj(titleId);
+  if (state.cumExp < t.reqExp) return addLog(`누적 공적(${t.reqExp})이 부족합니다.`, "sys");
+  state.titleId = titleId;
+  const d = getDerivedStats();
+  state.hp = Math.min(state.hp, d.maxHp);
+  addLog(`🏛️ 관청에서 <b>[${t.name}]</b>(으)로 병과 및 직위를 전환했습니다! (${t.desc})`, "heal");
+  autoSave();
+  renderAll();
+}
+
+function exchangeMerit(rewardType) {
+  if (rewardType === "stat") {
+    if ((state.meritPoints || 0) < 400) return addLog("보유 군공(공적치)이 부족합니다. (400 필요)", "sys");
+    state.meritPoints -= 400;
+    state.statPts += 2;
+    addLog("📜 <b>[관청 포상] 병법 수련서</b>를 하사받아 자유 능력치 <b>+2pt</b>를 획득했습니다!", "heal");
+  } else if (rewardType === "stone") {
+    if ((state.meritPoints || 0) < 250) return addLog("보유 군공(공적치)이 부족합니다. (250 필요)", "sys");
+    state.meritPoints -= 250;
+    addItem("mat_stone", 3);
+    addLog("⚒️ <b>[관청 포상] 백련 제련석 3개</b>를 하사받았습니다!", "heal");
+  } else if (rewardType === "shard") {
+    if ((state.meritPoints || 0) < 350) return addLog("보유 군공(공적치)이 부족합니다. (350 필요)", "sys");
+    state.meritPoints -= 350;
+    addItem("mat_shard", 2);
+    addLog("🔮 <b>[관청 포상] 고대의 파편 2개</b>를 하사받았습니다!", "heal");
+  } else if (rewardType === "mount") {
+    if ((state.meritPoints || 0) < 900) return addLog("보유 군공(공적치)이 부족합니다. (900 필요)", "sys");
+    state.meritPoints -= 900;
+    const eliteMounts = Object.values(MOUNTS).filter(m => m.tier === "정예" || m.tier === "희귀");
+    const picked = eliteMounts[Math.floor(Math.random() * eliteMounts.length)];
+    addItem(picked.id, 1);
+    addLog(`🐎 <b>[관청 포상] 관영 군마 징발권</b>으로 명마 <b>[${picked.name}]</b>을(를) 하사받았습니다!`, "heal");
+  }
+  autoSave();
+  renderAll();
+}
+
+function switchTab(tab) {
+  if (state.combat || state.pendingEvent || state.duel) {
+    addLog("출정 사건, 일기토 또는 전투 진행 중에는 거점 시설로 이동할 수 없습니다.", "sys");
+    return;
+  }
+  currentTab = tab;
+  if (tab === "market") refreshMarketStock();
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  renderStage();
+}
+
+function hireTroop(troopId) {
+  const tr = TROOPS[troopId];
+  if (!tr) return;
+  if (state.gold < tr.cost) return addLog(`의용군 편성 비용(${tr.cost}전)이 부족합니다.`, "sys");
+  state.gold -= tr.cost;
+  state.troop = troopId;
+  addLog(`🚩 의용군 <b>[${tr.name}]</b> 부대를 편성했습니다! (${tr.desc})`, "heal");
+  autoSave();
+  renderAll();
+}
+
+function hireDeputy(depId) {
+  const dep = DEPUTIES[depId];
+  if (!dep) return;
+  if (state.gold < dep.cost) return addLog(`부장 영입 예물(${dep.cost}전)이 부족합니다.`, "sys");
+  state.gold -= dep.cost;
+  state.deputy = depId;
+  addLog(`🤝 명장 <b>[${dep.name}]</b>과(와) 의기투합하여 부장으로 맞이했습니다!`, "heal");
+  autoSave();
+  renderAll();
+}
+
+function restInn(type) {
+  const d = getDerivedStats();
+  if (type === "light") {
+    if (state.gold < 15) return addLog("전(G)이 부족합니다. (15전 필요)", "sys");
+    state.gold -= 15;
+    const hpRate = 0.40 + (state.stats.vit * 0.02);
+    const hpHeal = Math.round(d.maxHp * hpRate);
+    const mpHeal = Math.round(d.maxMp * 0.40);
+    state.hp = Math.min(d.maxHp, state.hp + hpHeal);
+    state.mp = Math.min(d.maxMp, state.mp + mpHeal);
+    state.statuses.bleed = 0;
+    state.statuses.burn = 0;
+    addLog(`🍵 영천 객잔에서 간이 휴식을 취했습니다. (체력 +${hpHeal}, 기력 +${mpHeal})`, "heal");
+  } else {
+    if (state.gold < 35) return addLog("전(G)이 부족합니다. (35전 필요)", "sys");
+    state.gold -= 35;
+    state.hp = d.maxHp;
+    state.mp = d.maxMp;
+    state.statuses.bleed = 0;
+    state.statuses.burn = 0;
+    addLog(`🛏️ 영천 객잔에서 완전 숙박을 취했습니다. (체력·기력 100% 회복)`, "heal");
+  }
+  autoSave();
+  renderAll();
+}
+
+function buyItem(itemId) {
+  const item = ITEMS[itemId];
+  if (!item || state.gold < item.buy) return addLog("보유한 전(G)이 부족합니다.", "sys");
+  state.gold -= item.buy;
+  addItem(itemId, 1);
+  addLog(`💰 [${item.name}]을(를) ${item.buy}전에 구매했습니다.`, "sys");
+  autoSave();
+  renderAll();
+}
+
+function sellItem(itemId) {
+  const item = ITEMS[itemId];
+  if (!item) return;
+  if (removeItem(itemId, 1)) {
+    state.gold += item.sell;
+    addLog(`🪙 [${item.name}]을(를) ${item.sell}전에 매각했습니다.`, "sys");
+    autoSave();
+    renderAll();
+  }
+}
+
+function sellAllLoot() {
+  let total = 0;
+  state.inventory = state.inventory.filter(entry => {
+    const item = ITEMS[entry.id];
+    if (item && item.type === "loot") {
+      total += item.sell * entry.qty;
+      return false;
+    }
+    return true;
+  });
+  if (total > 0) {
+    state.gold += total;
+    addLog(`🪙 보유한 전리품을 일괄 매각하여 <b>${total}전</b>을 획득했습니다.`, "sys");
+    autoSave();
+    renderAll();
+  } else {
+    addLog("매각할 전리품이 없습니다.", "sys");
+  }
+}
+
+// ==================== 8. 5-REGION EXPEDITION & EVENTS ====================
+function checkZoneAccess(zone) {
+  if (zone === 1) return { ok: true };
+  if (zone === 2) {
+    const statOk = state.stats.str >= 14 || state.stats.int >= 14 || state.stats.vit >= 14;
+    if (state.lv >= 5 || statOk) return { ok: true };
+    return { ok: false, msg: "입장 조건 미달: 등급 Lv.5 이상 또는 무력/지략/통솔 중 1개 14 이상 필요" };
+  }
+  if (zone === 3) {
+    const statOk = state.stats.vit >= 14 || state.stats.int >= 14;
+    const hasBoat = getItemCount("key_boat") > 0;
+    if (statOk && hasBoat) return { ok: true };
+    return { ok: false, msg: "입장 조건 미달: 통솔 또는 지략 14 이상 + [강동 도선 통행패] 소지 필요" };
+  }
+  if (zone === 4) {
+    const hasGear = state.equip.accessory && state.equip.mount;
+    if (state.lv >= 10 && hasGear && state.stats.vit >= 18) return { ok: true };
+    return { ok: false, msg: "입장 조건 미달: Lv.10 이상 + 보물 및 군마 동시 착용 + 통솔 18 이상 필요" };
+  }
+  if (zone === 5) {
+    const shards = getItemCount("mat_shard");
+    if (shards >= 10 && isNightTime()) return { ok: true };
+    return { ok: false, msg: `입장 조건 미달: 고대의 파편 10개 이상(현재 ${shards}개) + 야간 턴(출정 3회마다 도래) 필요` };
+  }
+  return { ok: false, msg: "알 수 없는 권역입니다." };
+}
+
+function startExpedition(zone) {
+  const chk = checkZoneAccess(zone);
+  if (!chk.ok) return addLog(`🚫 ${chk.msg}`, "dmg");
+
+  if (zone === 5) {
+    removeItem("mat_shard", 10);
+    addLog("🌑 고대의 파편 10개를 제단에 바쳐 <b>[5권역: 심야 비경·이계 영역]</b>의 결계를 열었습니다!", "event");
+  }
+
+  state.expedition = { zone, step: 1 };
+  addLog(`🚩 <b>${zone}권역 출정</b>을 개시합니다! (총 3단계 조우)`, "sys");
+  advanceExpeditionStep();
+}
+
+function advanceExpeditionStep() {
+  const exp = state.expedition;
+  if (!exp) return;
+
+  if (exp.step > 3) {
+    state.zoneClear["z" + exp.zone] = (state.zoneClear["z" + exp.zone] || 0) + 1;
+    state.expeditionCount += 1;
+    const tObj = getTitleObj(state.titleId);
+    state.gold += tObj.stipend;
+    addLog(`🏆 <b>${exp.zone}권역 토벌 완주!</b> 관청에서 [${tObj.name}] 정기 봉록 <b>+${tObj.stipend}전</b>이 지급되었습니다.`, "sys");
+    advanceNpcRankings();
+    state.expedition = null;
+    autoSave();
+    renderAll();
+    return;
+  }
+
+  addLog(`--- [${exp.zone}권역 · ${exp.step} / 3단계 진입] ---`, "sys");
+
+  if (exp.step === 3) {
+    if (exp.zone === 1) return startCombat(Math.random() < 0.5 ? "boss_z1_a" : "boss_z1_b");
+    if (exp.zone === 2) return startCombat(Math.random() < 0.5 ? "boss_z2_a" : "boss_z2_b");
+    if (exp.zone === 3) return startCombat(Math.random() < 0.5 ? "boss_z3_a" : "boss_z3_b");
+    if (exp.zone === 4) {
+      const b4 = ["boss_z4_a", "boss_z4_b", "boss_z4_c"];
+      return startCombat(b4[Math.floor(Math.random() * b4.length)]);
+    }
+    if (exp.zone === 5) return startCombat("boss_z5_bocai");
+  }
+
+  const roll = Math.random() * 100;
+  if (roll < 70) {
+    const pools = {
+      1: ["z1_bandit", "z1_deserter", "z1_wolf"],
+      2: ["z2_heishan", "z2_tiger", "z2_guard"],
+      3: ["z3_pirate", "z3_viper", "z3_turtle"],
+      4: ["z4_cavalry", "z4_xiongnu", "z4_scorpion"],
+      5: ["z5_fanatic", "z5_wraith", "z5_mirror"]
+    };
+    const list = pools[exp.zone];
+    startCombat(list[Math.floor(Math.random() * list.length)]);
+  } else if (roll < 90) {
+    state.pendingEvent = { type: Math.floor(Math.random() * 3) + 1 };
+    autoSave();
+    renderAll();
+  } else {
+    const foundGold = 15 + exp.zone * 12;
+    state.gold += foundGold;
+    const bonusItem = exp.zone >= 2 && Math.random() < 0.5 ? "mat_stone" : "pot_hp_s";
+    addItem(bonusItem, 1);
+    addLog(`📦 <b>군수품 보급 발견!</b> 병참 상자에서 <b>${foundGold}전</b>과 <b>[${ITEMS[bonusItem].name}]</b>을 획득했습니다!`, "event");
+    exp.step += 1;
+    autoSave();
+    renderAll();
+  }
+}
+
+function resolveEvent(choice) {
+  const ev = state.pendingEvent;
+  if (!ev) return;
+
+  if (choice === "skip") {
+    addLog("위험을 피하기 위해 사건 현장을 조용히 우회했습니다.", "event");
+    state.pendingEvent = null;
+    state.expedition.step += 1;
+    autoSave();
+    renderAll();
+    return;
+  }
+
+  const z = state.expedition ? state.expedition.zone : 1;
+  const dc = 8 + z * 2;
+  const rollBonus = Math.floor(Math.random() * 6) + 1;
+
+  if (ev.type === 1) {
+    const total = state.stats.str + rollBonus;
+    if (total >= dc) {
+      const g = 25 + z * 10;
+      state.gold += g;
+      addItem("pot_hp_s", 1);
+      addLog(`🎲 [무력 판정 성공: ${total} vs DC ${dc}] 무너진 수레에서 <b>${g}전</b>과 <b>금창약</b>을 회수했습니다!`, "heal");
+    } else {
+      const dmg = 10 + z * 3;
+      state.hp = Math.max(1, state.hp - dmg);
+      addLog(`🎲 [무력 판정 실패: ${total} vs DC ${dc}] 잔해가 무너지며 부상을 입었습니다. (체력 -${dmg})`, "dmg");
+    }
+  } else if (ev.type === 2) {
+    const total = state.stats.agi + rollBonus;
+    if (total >= dc) {
+      const g = 22 + z * 10;
+      state.gold += g;
+      addLog(`🎲 [신법 판정 성공: ${total} vs DC ${dc}] 매복병의 기습을 역습하여 <b>${g}전</b>을 노획했습니다!`, "heal");
+    } else {
+      const dmg = 8 + z * 3;
+      state.hp = Math.max(1, state.hp - dmg);
+      state.nextBattleBleed = true;
+      addLog(`🎲 [신법 판정 실패: ${total} vs DC ${dc}] 함정에 걸려 부상을 입었습니다. (체력 -${dmg}, 다음 전투 출혈)`, "dmg");
+    }
+  } else {
+    const total = state.stats.int + rollBonus;
+    if (total >= dc + 1) {
+      const d = getDerivedStats();
+      state.mp = d.maxMp;
+      state.nextBattleAtkBuff = true;
+      addLog(`🎲 [지략 판정 성공: ${total} vs DC ${dc + 1}] 고대 진법을 해독해 <b>기력 100% 회복</b> 및 다음 전투 공격력 +15%!`, "heal");
+    } else {
+      addLog(`🎲 [지략 판정 실패: ${total} vs DC ${dc + 1}] 주술을 해독하지 못해 아무 일도 일어나지 않았습니다.`, "event");
+    }
+  }
+
+  state.pendingEvent = null;
+  state.expedition.step += 1;
+  autoSave();
+  renderAll();
+}
+
+// ==================== 9. COMBAT & DUEL (일기토) ENGINE ====================
+function startCombat(enemyKey) {
+  const tmpl = ENEMIES[enemyKey];
+  const d = getDerivedStats();
+
+  state.statuses.shield = d.arm.startShield || 0;
+  state.statuses.shieldTurns = d.arm.startShield ? 2 : 0;
+  state.statuses.counterRatio = 0;
+  state.statuses.counterTurns = 0;
+  state.statuses.atkBuffTurns = 0;
+  state.statuses.defBuffTurns = 0;
+  state.statuses.evaBuffTurns = 0;
+  state.statuses.guaranteedCrit = false;
+  state.statuses.enemyAtkDebuffTurns = 0;
+
+  if (state.nextBattleBleed) {
+    state.statuses.bleed = 2;
+    state.nextBattleBleed = false;
+  }
+
+  let enemyObj = { ...tmpl };
+  if (tmpl.isMirror) {
+    enemyObj.maxHp = Math.round(d.maxHp * 1.15);
+    enemyObj.atk = d.atk;
+    enemyObj.def = d.def;
+    enemyObj.agi = state.stats.agi;
+  }
+
+  state.combat = {
+    turn: 1,
+    deputyUses: 2,
+    duelUsed: false,
+    enemy: {
+      ...enemyObj,
+      hp: enemyObj.maxHp,
+      bleedTurns: 0,
+      bleedDmg: 0,
+      burnTurns: 0,
+      stunTurns: 0,
+      defBuffTurns: 0,
+      evaBuffTurns: 0,
+      chargingThunder: false,
+      enraged: false
+    }
+  };
+
+  addLog(`⚔️ <b>${enemyObj.name} (Lv.${enemyObj.lv})</b>이(가) 앞길을 가로막습니다!`, "dmg");
+
+  if (enemyObj.agi > state.stats.agi && Math.random() < 0.70) {
+    addLog(`⚡ ${enemyObj.name}의 신법(${enemyObj.agi})이 빨라 선공을 빼앗겼습니다!`, "dmg");
+    enemyTurn(true);
+  }
+
+  autoSave();
+  renderAll();
+}
+
+function playerAttack() {
+  if (!state.combat) return;
+  if (state.statuses.stun > 0) {
+    addLog("💫 기절 상태로 인해 이번 턴 행동할 수 없습니다!", "dmg");
+    state.statuses.stun -= 1;
+    return enemyTurn();
+  }
+
+  const d = getDerivedStats();
+  const enemy = state.combat.enemy;
+  const armorPen = d.wpn.armorPen || 0;
+  const effDef = Math.floor((enemy.def + (enemy.defBuffTurns > 0 ? 6 : 0)) * (1 - armorPen));
+
+  let isCrit = state.statuses.guaranteedCrit || (Math.random() * 100 < d.crit);
+  state.statuses.guaranteedCrit = false;
+
+  let rawDmg = Math.max(1, d.atk - Math.floor(effDef * 0.6));
+  if (enemy.physResist) rawDmg = Math.max(1, Math.round(rawDmg * (1 - enemy.physResist)));
+  if (enemy.isBoss && d.wpn.bossBonus) rawDmg = Math.round(rawDmg * d.wpn.bossBonus);
+
+  if (isCrit) {
+    let critMult = d.acc.critMult || 1.5;
+    if (d.wpn.bleedCritMult && enemy.bleedTurns > 0) critMult = d.wpn.bleedCritMult;
+    rawDmg = Math.round(rawDmg * critMult);
+  }
+
+  enemy.hp = Math.max(0, enemy.hp - rawDmg);
+  let stunMsg = "";
+  if (d.wpn.stunChance && Math.random() < d.wpn.stunChance && !enemy.isBoss) {
+    enemy.stunTurns = 1;
+    stunMsg = " (💫철질여골타 강타 기절!)";
+  }
+  addLog(`🗡️ 일반 공격! ${enemy.name}에게 <b>${rawDmg}</b>${isCrit ? " (💥치명타!)" : ""} 피해${stunMsg}`, "dmg");
+
+  if (enemy.hp <= 0) return winCombat();
+  enemyTurn();
+}
+
+function playerUseSkill(skillId) {
+  if (!state.combat) return;
+  if (state.statuses.stun > 0) {
+    addLog("💫 기절 상태로 인해 이번 턴 행동할 수 없습니다!", "dmg");
+    state.statuses.stun -= 1;
+    return enemyTurn();
+  }
+
+  const cls = CLASSES[state.classId];
+  const sk = cls.skills.find(s => s.id === skillId);
+  if (!sk) return;
+
+  const d = getDerivedStats();
+  const actualMp = Math.max(1, sk.mp - d.mpCostRed);
+  if (state.mp < actualMp) return addLog("기력(MP)이 부족합니다!", "sys");
+  state.mp -= actualMp;
+
+  const enemy = state.combat.enemy;
+  const enemyDef = enemy.def + (enemy.defBuffTurns > 0 ? 6 : 0);
+  const magicBonus = (enemy.isTaoist ? 1.15 : 1.0) * (enemy.magicWeak || 1.0) * (d.acc.magicMult || 1.0);
+  const physMult = enemy.physResist ? (1 - enemy.physResist) : 1.0;
+
+  if (skillId === "sk_gen_1") {
+    const dmg = Math.max(1, Math.round(((d.atk * 1.2) - enemyDef * 0.5) * physMult));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    let extra = "";
+    if (Math.random() < 0.50 && !enemy.isBoss) { enemy.stunTurns = 1; extra = " (1턴 기절!)"; }
+    addLog(`🛡️ <b>방패 밀치기</b>! ${enemy.name}에게 <b>${dmg}</b> 피해${extra}`, "dmg");
+  } else if (skillId === "sk_gen_2") {
+    state.statuses.atkBuffTurns = 3;
+    state.statuses.defBuffTurns = 3;
+    addLog(`📯 <b>사기 진작</b>! 3턴간 공격력 +25%, 방어력 +20% 상승!`, "heal");
+  } else if (skillId === "sk_gen_3") {
+    const dmg = Math.max(1, Math.round(((d.atk * 1.8) - enemyDef * 0.4) * physMult));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    const heal = Math.min(d.maxHp - state.hp, Math.round(dmg * 0.30));
+    state.hp += heal;
+    addLog(`🐉 <b>일기당천</b>! <b>${dmg}</b> 피해 및 체력 <b>${heal}</b> 흡수!`, "dmg");
+  } else if (skillId === "sk_str_1") {
+    const dmg = Math.max(1, Math.round((d.matk * 1.5 * magicBonus) - enemyDef * 0.3));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    if (Math.random() < 0.35) enemy.burnTurns = 2;
+    addLog(`🔥 <b>화공 계략</b>! ${enemy.name}에게 <b>${dmg}</b> 계략 피해!`, "dmg");
+  } else if (skillId === "sk_str_2") {
+    const shieldVal = Math.round(state.stats.int * 2.0) + (d.wpn.shieldBonus || 0);
+    state.statuses.shield += shieldVal;
+    state.statuses.shieldTurns = 2;
+    addLog(`☯️ <b>팔문금쇄진</b>! 2턴간 <b>${shieldVal}</b> 보호막 생성!`, "heal");
+  } else if (skillId === "sk_str_3") {
+    const healMult = (state.expedition && state.expedition.zone === 5) ? 0.5 : 1.0;
+    const actualHeal = Math.min(d.maxHp - state.hp, Math.round((state.stats.int * 3.5 + 20) * healMult));
+    state.hp += actualHeal;
+    state.statuses.bleed = 0;
+    state.statuses.burn = 0;
+    addLog(`💚 <b>청낭 치유술</b>! 체력 <b>${actualHeal}</b> 회복 및 출혈·화상 해제!`, "heal");
+  } else if (skillId === "sk_rng_1") {
+    let isCrit = state.statuses.guaranteedCrit || (Math.random() * 100 < d.crit);
+    state.statuses.guaranteedCrit = false;
+    let dmg = Math.max(1, Math.round(((d.atk * 1.3) - enemyDef * 0.5) * physMult));
+    if (isCrit) dmg = Math.round(dmg * (d.acc.critMult || 1.5));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    enemy.bleedTurns = 2;
+    enemy.bleedDmg = Math.ceil(state.stats.agi * 0.5) + (d.wpn.bleedBonus || 0);
+    addLog(`🗡️ <b>급소 찌르기</b>! <b>${dmg}</b> 피해 + 2턴 출혈(매턴 ${enemy.bleedDmg}) 부여!`, "dmg");
+  } else if (skillId === "sk_rng_2") {
+    state.statuses.evaBuffTurns = 2;
+    state.statuses.guaranteedCrit = true;
+    addLog(`💨 <b>연막 투척</b>! 2턴간 회피율 +30% 및 다음 공격 치명타 확정!`, "heal");
+  } else if (skillId === "sk_rng_3") {
+    let totalDmg = 0;
+    for (let i = 0; i < 3; i++) {
+      let isCrit = (i === 0 && state.statuses.guaranteedCrit) || (Math.random() * 100 < d.crit);
+      if (i === 0) state.statuses.guaranteedCrit = false;
+      let hit = Math.max(1, Math.round(((d.atk * 0.75) - enemyDef * 0.4) * physMult));
+      if (isCrit) hit = Math.round(hit * (d.acc.critMult || 1.5));
+      totalDmg += hit;
+      if (Math.random() < 0.5) {
+        enemy.bleedTurns = 2;
+        enemy.bleedDmg = Math.ceil(state.stats.agi * 0.5) + (d.wpn.bleedBonus || 0);
+      }
+    }
+    enemy.hp = Math.max(0, enemy.hp - totalDmg);
+    addLog(`⚡ <b>백보천양 연격</b>! 3연속 타격으로 총 <b>${totalDmg}</b> 피해!`, "dmg");
+  } else if (skillId === "sk_tao_1") {
+    const dmg = Math.max(1, Math.round((d.matk * 1.35 * magicBonus) - enemyDef * 0.3));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    const mpGain = Math.min(d.maxMp - state.mp, 10);
+    state.mp += mpGain;
+    addLog(`⚡ <b>오뢰부(五雷符)</b>! <b>${dmg}</b> 뇌격 피해 및 기력 <b>${mpGain}</b> 흡수!`, "dmg");
+  } else if (skillId === "sk_tao_2") {
+    const shieldVal = Math.round(state.stats.int * 1.5) + (d.wpn.shieldBonus || 0);
+    state.statuses.shield += shieldVal;
+    state.statuses.shieldTurns = 2;
+    state.statuses.counterRatio = 0.45;
+    state.statuses.counterTurns = 2;
+    addLog(`🐢 <b>현무 호신부</b>! 2턴간 <b>${shieldVal}</b> 보호막 + 실피해 45% 도술 반격!`, "heal");
+  } else if (skillId === "sk_tao_3") {
+    const dmg = Math.max(1, Math.round((d.matk * 1.7 * magicBonus) - enemyDef * 0.3));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    if (Math.random() < 0.75) enemy.burnTurns = 2;
+    const healMult = (state.expedition && state.expedition.zone === 5) ? 0.5 : 1.0;
+    const heal = Math.min(d.maxHp - state.hp, Math.round(20 * healMult));
+    state.hp += heal;
+    addLog(`🔥 <b>삼매진화진</b>! <b>${dmg}</b> 업화 피해 + 화상 부여 및 체력 <b>${heal}</b> 회복!`, "dmg");
+  }
+
+  if (enemy.hp <= 0) return winCombat();
+  enemyTurn();
+}
+
+function useDeputyAssist() {
+  if (!state.combat || !state.deputy || state.combat.deputyUses <= 0) return;
+  const dep = DEPUTIES[state.deputy];
+  const d = getDerivedStats();
+  const enemy = state.combat.enemy;
+  const mult = d.acc.armyBonus || 1.0;
+  state.combat.deputyUses -= 1;
+
+  if (dep.id === "zhou_cang") {
+    const dmg = Math.max(1, Math.round((d.atk * 1.2 * mult) - enemy.def * 0.4));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    if (Math.random() < 0.4 && !enemy.isBoss) enemy.stunTurns = 1;
+    addLog(`🤝 <b>[부장 협공 · 주창]</b> 황천 철퇴 강타! <b>${dmg}</b> 피해!`, "heal");
+  } else if (dep.id === "liao_hua") {
+    const dmg = Math.max(1, Math.round((d.atk * 1.5 * mult) - enemy.def * 0.4));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    enemy.bleedTurns = 2;
+    enemy.bleedDmg = Math.max(5, Math.ceil(state.stats.agi * 0.5));
+    addLog(`🤝 <b>[부장 협공 · 요화]</b> 산악 기습 치명타! <b>${dmg}</b> 피해 + 2턴 출혈!`, "heal");
+  } else if (dep.id === "jian_yong") {
+    const dmg = Math.max(1, Math.round((d.atk * 1.1 * mult) - enemy.def * 0.4));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    state.statuses.evaBuffTurns = 2;
+    addLog(`🤝 <b>[부장 협공 · 간옹]</b> 허실 찌르기 <b>${dmg}</b> 피해 + 2턴 회피율 상승!`, "heal");
+  } else if (dep.id === "sun_qian") {
+    const hpRec = Math.min(d.maxHp - state.hp, Math.round(25 * mult));
+    const mpRec = Math.min(d.maxMp - state.mp, Math.round(12 * mult));
+    state.hp += hpRec;
+    state.mp += mpRec;
+    state.statuses.bleed = 0;
+    state.statuses.burn = 0;
+    addLog(`🤝 <b>[부장 협공 · 손건]</b> 군무 보급! 체력 +${hpRec}, 기력 +${mpRec} 회복 및 상태이상 해제!`, "heal");
+  } else if (dep.id === "bu_zhi") {
+    const dmg = Math.max(1, Math.round((d.matk * 1.25 * mult) - enemy.def * 0.3));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    if (Math.random() < 0.5) enemy.burnTurns = 2;
+    addLog(`🤝 <b>[부장 협공 · 보즐]</b> 강동 화계! <b>${dmg}</b> 계략 피해 + 화상!`, "heal");
+  } else if (dep.id === "kan_ze") {
+    const dmg = Math.max(1, Math.round((d.matk * 1.2 * mult) - enemy.def * 0.3));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    state.statuses.shield += Math.round(18 * mult);
+    state.statuses.shieldTurns = 2;
+    addLog(`🤝 <b>[부장 협공 · 감택]</b> 오행 점술 부적! <b>${dmg}</b> 피해 + 보호막 생성!`, "heal");
+  } else if (dep.id === "li_dian") {
+    state.statuses.defBuffTurns = 2;
+    state.statuses.shield += Math.round(12 * mult);
+    state.statuses.shieldTurns = 2;
+    addLog(`🤝 <b>[부장 협공 · 이전]</b> 진형 정비! 2턴간 방어력 +20% 및 보호막 부여!`, "heal");
+  } else if (dep.id === "yu_jin") {
+    const dmg = Math.max(1, Math.round((d.atk * 1.15 * mult) - enemy.def * 0.4));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    addLog(`🤝 <b>[부장 협공 · 우금]</b> 엄격한 군율 호령! <b>${dmg}</b> 피해!`, "heal");
+  } else if (dep.id === "yue_jin") {
+    const bonus = enemy.isBoss ? 1.2 : 1.0;
+    const dmg = Math.max(1, Math.round((d.atk * 1.3 * mult * bonus) - enemy.def * 0.3));
+    enemy.hp = Math.max(0, enemy.hp - dmg);
+    addLog(`🤝 <b>[부장 협공 · 악진]</b> 선등 돌격 참격! <b>${dmg}</b> 관통 피해!`, "heal");
+  }
+
+  if (enemy.hp <= 0) return winCombat();
+  enemyTurn();
+}
+
+// ==================== 10. DUEL (일기토) SYSTEM ====================
+function startDuel() {
+  if (!state.combat || state.combat.duelUsed) return;
+  const enemy = state.combat.enemy;
+  if (!enemy.isBoss || enemy.hp > enemy.maxHp * 0.5) return;
+
+  state.combat.duelUsed = true;
+  state.duel = { round: 1, playerWins: 0, enemyWins: 0 };
+  addLog(`🔥 <b>[일기토 개시!]</b> ${state.username}이(가) 단기필마로 앞으로 나서며 <b>${enemy.name}</b>에게 3합 결전을 신청했습니다!`, "duel");
+  renderAll();
+}
+
+function playDuelRound(playerMove) {
+  const duel = state.duel;
+  const enemy = state.combat.enemy;
+  if (!duel) return;
+
+  const moves = ["power", "counter", "feint"];
+  const moveNames = { power: "맹공(무력)", counter: "간파(신법)", feint: "허실 유인(지략)" };
+  const enemyMove = moves[Math.floor(Math.random() * 3)];
+
+  let result = "draw";
+  if (
+    (playerMove === "power" && enemyMove === "feint") ||
+    (playerMove === "counter" && enemyMove === "power") ||
+    (playerMove === "feint" && enemyMove === "counter")
+  ) {
+    result = "win";
+  } else if (playerMove !== enemyMove) {
+    result = "lose";
+  } else {
+    const pStat = playerMove === "power" ? state.stats.str : (playerMove === "counter" ? state.stats.agi : state.stats.int);
+    result = pStat >= enemy.lv + 6 ? "win" : "lose";
+  }
+
+  if (result === "win") {
+    duel.playerWins += 1;
+    addLog(`⚔️ [제 ${duel.round}합 승리!] 아군 [${moveNames[playerMove]}] vs 적 [${moveNames[enemyMove]}] ➔ 적장의 빈틈을 찔렀습니다!`, "duel");
+  } else {
+    duel.enemyWins += 1;
+    addLog(`💥 [제 ${duel.round}합 열세] 아군 [${moveNames[playerMove]}] vs 적 [${moveNames[enemyMove]}] ➔ 적장의 반격에 밀렸습니다!`, "dmg");
+  }
+
+  duel.round += 1;
+  if (duel.playerWins >= 2 || duel.enemyWins >= 2 || duel.round > 3) {
+    const won = duel.playerWins > duel.enemyWins;
+    state.duel = null;
+    if (won) {
+      const cutHp = Math.round(enemy.maxHp * 0.45);
+      enemy.hp = Math.max(0, enemy.hp - cutHp);
+      enemy.stunTurns = 2;
+      addItem("mat_stone", 1);
+      addLog(`🏆 <b>[일기토 대승!]</b> ${enemy.name}의 무기를 쳐내어 <b>${cutHp}</b> 치명타를 입히고 2턴간 기절시켰습니다! (백련 제련석 획득)`, "duel");
+      if (enemy.hp <= 0) return winCombat();
+    } else {
+      const d = getDerivedStats();
+      const selfDmg = Math.round(d.maxHp * 0.15);
+      state.hp = Math.max(1, state.hp - selfDmg);
+      addLog(`💀 <b>[일기토 패배]</b> 병장기가 부딪히며 내상을 입고(체력 -${selfDmg}) 본진으로 물러났습니다.`, "dmg");
+    }
+  }
+  autoSave();
+  renderAll();
+}
+
+function enemyTurn(isPreemptive = false) {
+  const combat = state.combat;
+  if (!combat) return;
+  const enemy = combat.enemy;
+  const d = getDerivedStats();
+
+  if (!isPreemptive && enemy.stunTurns > 0) {
+    addLog(`💫 ${enemy.name}은(는) 기절하여 이번 턴 움직이지 못했습니다!`, "sys");
+    enemy.stunTurns -= 1;
+    return endOfTurnEffects();
+  }
+
+  if (enemy.id === "z5_fanatic" && enemy.hp <= enemy.maxHp * 0.25) {
+    const boom = 45;
+    state.hp = Math.max(0, state.hp - boom);
+    enemy.hp = 0;
+    addLog(`💥 <b>태평도 광신도 자폭!</b> 아군에게 <b>${boom}</b> 폭발 피해를 입히고 산화했습니다!`, "dmg");
+    if (state.hp <= 0) return handleDefeat();
+    return winCombat();
+  }
+
+  if (enemy.isBoss && !enemy.enraged && enemy.hp <= enemy.maxHp * 0.40) {
+    enemy.enraged = true;
+    enemy.hp = Math.min(enemy.maxHp, enemy.hp + Math.round(enemy.maxHp * 0.15));
+    enemy.atk += 5;
+    addLog(`⚠️ <b>[수괴 각성]</b> ${enemy.name}이(가) 전력을 개방하여 공격력이 +5 상승했습니다!`, "dmg");
+  }
+
+  let enemyAtk = enemy.atk;
+  if (enemy.burnTurns > 0) enemyAtk = Math.round(enemyAtk * 0.90);
+  if (state.expedition && state.expedition.zone === 5) enemyAtk = Math.round(enemyAtk * 1.15);
+
+  if (Math.random() * 100 < d.eva) {
+    addLog(`💨 ${enemy.name}의 공격을 날렵하게 <b>회피</b>했습니다!`, "heal");
+  } else {
+    let dmg = Math.max(1, enemyAtk - Math.floor(d.def * 0.65));
+    const curTitle = getTitleObj(state.titleId);
+    if (curTitle.physRed) dmg = Math.max(1, Math.round(dmg * (1 - curTitle.physRed)));
+    if (state.troop === "spearmen") dmg = Math.max(1, Math.round(dmg * 0.90));
+    if (state.classId === "general" && state.hp <= d.maxHp * 0.30) {
+      dmg = Math.max(1, Math.round(dmg * 0.80));
+    }
+
+    let absorbed = 0;
+    if (state.statuses.shield > 0) {
+      absorbed = Math.min(state.statuses.shield, dmg);
+      state.statuses.shield -= absorbed;
+      dmg -= absorbed;
+    }
+
+    state.hp = Math.max(0, state.hp - dmg);
+    addLog(`💥 ${enemy.name}의 공격! ${absorbed > 0 ? `(보호막 ${absorbed} 흡수) ` : ""}<b>${dmg}</b> 피해를 입었습니다.`, "dmg");
+
+    if (state.statuses.counterTurns > 0 && dmg > 0) {
+      const counterDmg = Math.max(1, Math.round(dmg * state.statuses.counterRatio));
+      enemy.hp = Math.max(0, enemy.hp - counterDmg);
+      addLog(`🐢 <b>현무 도술 반격!</b> ${enemy.name}에게 <b>${counterDmg}</b> 피해를 되돌렸습니다!`, "heal");
+      if (enemy.hp <= 0) return winCombat();
+    }
+  }
+
+  if (state.hp <= 0) return handleDefeat();
+  if (!isPreemptive) endOfTurnEffects();
+}
+
+function endOfTurnEffects() {
+  const combat = state.combat;
+  if (!combat) return;
+  const enemy = combat.enemy;
+  const d = getDerivedStats();
+  const armyMult = d.acc.armyBonus || 1.0;
+  const healMult = (state.expedition && state.expedition.zone === 5) ? 0.5 : 1.0;
+
+  // Title Auto-Arrow Support (보궁수 / 마궁수)
+  const curTitle = getTitleObj(state.titleId);
+  if (curTitle.autoArrow && enemy.hp > 0) {
+    const arrDmg = Math.max(1, Math.round(state.stats.agi * 0.30));
+    enemy.hp = Math.max(0, enemy.hp - arrDmg);
+    addLog(`🏹 [${curTitle.name}] 견제 사격! ${enemy.name}에게 <b>${arrDmg}</b> 추가 피해!`, "heal");
+    if (enemy.hp <= 0) return winCombat();
+  }
+
+  // Troop End-of-Turn Support
+  if (state.troop === "archers") {
+    const shot = Math.max(1, Math.round(state.stats.agi * 0.35 * armyMult));
+    enemy.hp = Math.max(0, enemy.hp - shot);
+    if (Math.random() < 0.25) { enemy.bleedTurns = 1; enemy.bleedDmg = 4; }
+    addLog(`🏹 [의용군 궁병] 일제 화살 지원 사격! <b>${shot}</b> 피해!`, "heal");
+  } else if (state.troop === "crossbowmen") {
+    const bolt = Math.max(1, Math.round((state.stats.str + state.stats.agi) * 0.25 * armyMult));
+    enemy.hp = Math.max(0, enemy.hp - bolt);
+    addLog(`🎯 [의용군 노병] 관통 쇠뇌 저격! 방어 무시 <b>${bolt}</b> 피해!`, "heal");
+  } else if (state.troop === "physicians") {
+    const rec = Math.min(d.maxHp - state.hp, Math.round(8 * armyMult * healMult));
+    state.hp += rec;
+    if (Math.random() < 0.20) { state.statuses.bleed = 0; state.statuses.burn = 0; }
+    if (rec > 0) addLog(`🌿 [의용군 의원] 응급 치료로 체력 <b>+${rec}</b> 회복!`, "heal");
+  } else if (state.troop === "taoist_corps") {
+    const mpRec = Math.min(d.maxMp - state.mp, Math.round(4 * armyMult));
+    state.mp += mpRec;
+    if (mpRec > 0) addLog(`🧿 [의용군 도사] 기혈 순환 부적으로 기력 <b>+${mpRec}</b> 회복!`, "heal");
+  }
+
+  if (state.expedition && state.expedition.zone === 4) {
+    const immune = d.arm.coldImmune || d.mnt.coldImmune;
+    if (!immune) {
+      state.mp = Math.max(0, state.mp - 3);
+      addLog(`❄️ [서량 혹한·모래폭풍] 매서운 추위로 기력이 3 소모되었습니다.`, "dmg");
+    }
+  }
+
+  if (enemy.bleedTurns > 0) {
+    enemy.hp = Math.max(0, enemy.hp - enemy.bleedDmg);
+    enemy.bleedTurns -= 1;
+    addLog(`🩸 ${enemy.name}이(가) 출혈로 <b>${enemy.bleedDmg}</b> 피해를 입었습니다.`, "dmg");
+  }
+  if (enemy.burnTurns > 0) {
+    const burnDmg = Math.max(1, Math.round(enemy.maxHp * 0.06));
+    enemy.hp = Math.max(0, enemy.hp - burnDmg);
+    enemy.burnTurns -= 1;
+    addLog(`🔥 ${enemy.name}이(가) 화상으로 <b>${burnDmg}</b> 피해를 입었습니다.`, "dmg");
+  }
+  if (enemy.hp <= 0) return winCombat();
+
+  if (state.statuses.bleed > 0) {
+    state.hp = Math.max(0, state.hp - 5);
+    state.statuses.bleed -= 1;
+    addLog(`🩸 출혈 피해로 체력이 <b>5</b> 감소했습니다.`, "dmg");
+  }
+  if (state.statuses.burn > 0) {
+    const pBurn = Math.max(1, Math.round(d.maxHp * 0.06));
+    state.hp = Math.max(0, state.hp - pBurn);
+    state.statuses.burn -= 1;
+    addLog(`🔥 화상 피해로 체력이 <b>${pBurn}</b> 감소했습니다.`, "dmg");
+  }
+  if (state.hp <= 0) return handleDefeat();
+
+  if (d.acc.regenHp) state.hp = Math.min(d.maxHp, state.hp + Math.round(d.acc.regenHp * healMult));
+  if (d.acc.regenMp) state.mp = Math.min(d.maxMp, state.mp + d.acc.regenMp);
+
+  if (state.statuses.shieldTurns > 0) {
+    state.statuses.shieldTurns -= 1;
+    if (state.statuses.shieldTurns === 0) state.statuses.shield = 0;
+  }
+  if (state.statuses.counterTurns > 0) state.statuses.counterTurns -= 1;
+  if (state.statuses.atkBuffTurns > 0) state.statuses.atkBuffTurns -= 1;
+  if (state.statuses.defBuffTurns > 0) state.statuses.defBuffTurns -= 1;
+  if (state.statuses.evaBuffTurns > 0) state.statuses.evaBuffTurns -= 1;
+  if (state.statuses.enemyAtkDebuffTurns > 0) state.statuses.enemyAtkDebuffTurns -= 1;
+
+  combat.turn += 1;
+  autoSave();
+  renderAll();
+}
+
+function attemptFlee() {
+  if (!state.combat) return;
+  if (state.combat.enemy.isBoss) return addLog("⚠️ 권역 수괴와의 결전에서는 퇴각할 수 없습니다!", "dmg");
+  const d = getDerivedStats();
+  const fleeChance = Math.min(95, 45 + state.stats.agi * 2.5 + d.fleeBonus);
+  if (Math.random() * 100 < fleeChance) {
+    addLog(`🏃 군마의 기동력을 살려 전장에서 무사히 이탈했습니다! (성공률 ${Math.round(fleeChance)}%)`, "sys");
+    state.combat = null;
+    state.expedition = null;
+    state.nextBattleAtkBuff = false;
+    autoSave();
+    renderAll();
+  } else {
+    addLog("🚫 퇴각에 실패하여 적에게 틈을 보였습니다!", "dmg");
+    enemyTurn();
+  }
+}
+
+function winCombat() {
+  const enemy = state.combat.enemy;
+  const d = getDerivedStats();
+  const goldWon = Math.floor(Math.random() * (enemy.goldMax - enemy.goldMin + 1)) + enemy.goldMin;
+
+  state.gold += goldWon;
+  addLog(`🏆 <b>${enemy.name} 토벌 성공!</b> 공적 <b>+${enemy.exp}</b>, 군자금 <b>+${goldWon}전</b> 획득!`, "heal");
+
+  enemy.drops.forEach(dr => {
+    if (Math.random() < dr.chance) {
+      addItem(dr.id, 1);
+      addLog(`🎁 전리품 획득: <b>[${ITEMS[dr.id].name}]</b>`, "sys");
+    }
+  });
+
+  if (state.classId === "strategist") {
+    const mpRec = Math.round(d.maxMp * 0.15);
+    state.mp = Math.min(d.maxMp, state.mp + mpRec);
+  }
+
+  state.nextBattleAtkBuff = false;
+  state.combat = null;
+  state.duel = null;
+  gainExp(enemy.exp);
+
+  if (state.expedition) state.expedition.step += 1;
+  autoSave();
+  renderAll();
+}
+
+function handleDefeat() {
+  addLog(`💀 <b>전투 불능!</b> 의용군 척후대에 의해 허창 수비 거점으로 긴급 후송되었습니다. (보유 금화 20% 손실)`, "dmg");
+  state.gold = Math.floor(state.gold * 0.8);
+  const d = getDerivedStats();
+  state.hp = Math.max(1, Math.round(d.maxHp * 0.3));
+  state.mp = Math.max(0, Math.round(d.maxMp * 0.3));
+  state.statuses.bleed = 0;
+  state.statuses.burn = 0;
+  state.statuses.stun = 0;
+  state.nextBattleAtkBuff = false;
+  state.combat = null;
+  state.duel = null;
+  state.expedition = null;
+  state.expeditionCount += 1;
+  autoSave();
+  renderAll();
+}
+
+// ==================== 11. UI RENDERING ====================
+function renderAll() {
+  if (!state) return;
+  const d = getDerivedStats();
+  const cls = CLASSES[state.classId];
+
+  const timeBadge = document.getElementById("ui-time-badge");
+  if (isNightTime()) {
+    timeBadge.textContent = "🌙 야간 (비경 탐색 가능)";
+    timeBadge.style.color = "var(--accent-purple)";
+  } else {
+    timeBadge.textContent = `☀️ 주간 (야간까지 ${2 - (state.expeditionCount % 3)}회 출정)`;
+    timeBadge.style.color = "var(--accent-yellow)";
+  }
+
+  const curTitleObj = getTitleObj(state.titleId);
+  document.getElementById("ui-name-class").innerHTML = `${state.username} <span style="font-size:0.78rem; color:var(--accent-green);">[${curTitleObj.name}]</span>`;
+  document.getElementById("ui-gold").textContent = `${state.gold} 전`;
+
+  document.getElementById("ui-hp-text").textContent = `${state.hp} / ${d.maxHp}`;
+  document.getElementById("ui-hp-bar").style.width = `${Math.min(100, (state.hp / d.maxHp) * 100)}%`;
+
+  document.getElementById("ui-mp-text").textContent = `${state.mp} / ${d.maxMp}`;
+  document.getElementById("ui-mp-bar").style.width = `${Math.min(100, (state.mp / d.maxMp) * 100)}%`;
+
+  const nextExp = getNextExp(state.lv);
+  document.getElementById("ui-lv-text").textContent = `등급 Lv.${state.lv}`;
+  document.getElementById("ui-exp-text").textContent = `${state.exp} / ${nextExp} 공적`;
+  document.getElementById("ui-exp-bar").style.width = `${Math.min(100, (state.exp / nextExp) * 100)}%`;
+
+  const stBadges = [];
+  if (state.statuses.bleed > 0) stBadges.push(`<span class="badge bleed">출혈 (${state.statuses.bleed}턴)</span>`);
+  if (state.statuses.burn > 0) stBadges.push(`<span class="badge burn">화상 (${state.statuses.burn}턴)</span>`);
+  if (state.statuses.shield > 0) stBadges.push(`<span class="badge buff">보호막 ${state.statuses.shield}</span>`);
+  if (state.statuses.counterTurns > 0) stBadges.push(`<span class="badge buff">도술 반격</span>`);
+  if (state.statuses.atkBuffTurns > 0) stBadges.push(`<span class="badge buff">공격 강화</span>`);
+  if (state.statuses.defBuffTurns > 0) stBadges.push(`<span class="badge buff">방어 강화</span>`);
+  if (state.statuses.evaBuffTurns > 0) stBadges.push(`<span class="badge buff">연막 회피</span>`);
+  document.getElementById("ui-player-statuses").innerHTML = stBadges.join("");
+
+  document.getElementById("st-str").textContent = state.stats.str;
+  document.getElementById("st-agi").textContent = state.stats.agi;
+  document.getElementById("st-int").textContent = state.stats.int;
+  document.getElementById("st-vit").textContent = state.stats.vit;
+
+  const hasPts = state.statPts > 0;
+  document.getElementById("ui-stat-pts").textContent = `잔여 ${state.statPts} pt`;
+  ["str", "agi", "int", "vit"].forEach(k => {
+    document.getElementById("btn-" + k).style.display = hasPts ? "inline-block" : "none";
+  });
+
+  const totalFlee = Math.min(95, Math.round(45 + state.stats.agi * 2.5 + d.fleeBonus));
+  document.getElementById("ui-derived").innerHTML = `
+    <span>물리 공격: <b>${d.atk}</b></span>
+    <span>계략 위력: <b>${Math.round(d.matk)}</b></span>
+    <span>방어력: <b>${d.def}</b></span>
+    <span>치명타율: <b>${d.crit.toFixed(1)}%</b></span>
+    <span>회피율: <b>${d.eva.toFixed(1)}%</b></span>
+    <span>도주 확률: <b>${totalFlee}%</b></span>
+  `;
+
+  const formatSlot = (slotKey, icon, label) => {
+    const id = state.equip[slotKey];
+    const ref = state.refine[slotKey] || 0;
+    const name = id ? `${ITEMS[id].name}${ref > 0 ? ` (+${ref})` : ""}` : "없음";
+    return `<div class="equip-slot"><span>${icon} <b>${label}:</b> ${name}</span></div>`;
+  };
+  document.getElementById("ui-equipped").innerHTML =
+    formatSlot("weapon", "⚔️", "병장기") +
+    formatSlot("armor", "🛡️", "갑옷") +
+    formatSlot("accessory", "🧿", "보물") +
+    formatSlot("mount", "🐎", "군마");
+
+  const troopName = state.troop ? TROOPS[state.troop].name : "미편성";
+  const depName = state.deputy ? DEPUTIES[state.deputy].name : "미영입";
+  document.getElementById("ui-retainers").innerHTML = `🚩 의용군: <b>${troopName}</b> · 🤝 부장: <b>${depName}</b><br>🎖️ 보유 군공: <b style="color:var(--accent-yellow);">${state.meritPoints || 0} 공적</b> (누적 ${state.cumExp})`;
+
+  const invEl = document.getElementById("ui-inventory");
+  if (state.inventory.length === 0) {
+    invEl.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted);">행낭이 비어 있습니다.</div>`;
+  } else {
+    invEl.innerHTML = state.inventory.map(entry => {
+      const it = ITEMS[entry.id];
+      if (!it) return "";
+      let actionBtn = "";
+      if (["weapon", "armor", "accessory", "mount"].includes(it.type)) {
+        actionBtn = `<button onclick="equipItem('${it.id}')">착용</button>`;
+      } else if (it.type === "consumable") {
+        actionBtn = `<button onclick="useConsumable('${it.id}')">사용</button>`;
+      }
+      return `
+        <div class="inv-item">
+          <div>
+            <b>${it.name}</b> <span style="color:var(--accent-yellow);">×${entry.qty}</span>
+            <div style="font-size:0.73rem; color:var(--text-muted);">${it.desc}</div>
+          </div>
+          <div>${actionBtn}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  renderStage();
+  updateRankingBoard();
+}
+
+function renderStage() {
+  const stageEl = document.getElementById("ui-stage");
+  const cls = CLASSES[state.classId];
+  const d = getDerivedStats();
+
+  // 0. Active Duel View (일기토)
+  if (state.duel && state.combat) {
+    const enemy = state.combat.enemy;
+    stageEl.innerHTML = `
+      <div class="duel-box">
+        <h3 style="color:var(--accent-yellow); margin-bottom:6px;">🔥 일기토 결전 — 제 ${state.duel.round} / 3 합 (아군 ${state.duel.playerWins}승 : 적 ${state.duel.enemyWins}승)</h3>
+        <p style="font-size:0.85rem; color:var(--text-main); margin-bottom:12px;">
+          <b>${state.username}</b>와(과) <b>${enemy.name}</b>이(가) 전장 한가운데서 단기필마로 맞붙었습니다! 초식을 선택하십시오.
+        </p>
+        <div class="card-grid">
+          <div class="choice-card">
+            <h4>⚔️ 맹공 (무력 ${state.stats.str})</h4>
+            <p>허실 유인에 강함 / 간파에 약함</p>
+            <button class="btn-primary" onclick="playDuelRound('power')">맹공 펼치기</button>
+          </div>
+          <div class="choice-card">
+            <h4>⚡ 간파 (신법 ${state.stats.agi})</h4>
+            <p>맹공에 강함 / 허실 유인에 약함</p>
+            <button class="btn-primary" onclick="playDuelRound('counter')">빈틈 간파하기</button>
+          </div>
+          <div class="choice-card">
+            <h4>🌀 허실 유인 (지략 ${state.stats.int})</h4>
+            <p>간파에 강함 / 맹공에 약함</p>
+            <button class="btn-primary" onclick="playDuelRound('feint')">허실로 유인하기</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // 1. Combat View
+  if (state.combat) {
+    const enemy = state.combat.enemy;
+    const eBadges = [];
+    if (enemy.isTaoist) eBadges.push(`<span class="badge">태평도 계열 (계략 ×1.15)</span>`);
+    if (enemy.magicWeak) eBadges.push(`<span class="badge">계략 약점 (×1.40)</span>`);
+    if (enemy.physResist) eBadges.push(`<span class="badge">물리 내성 (50%)</span>`);
+    if (enemy.bleedTurns > 0) eBadges.push(`<span class="badge bleed">출혈 (${enemy.bleedTurns}턴)</span>`);
+    if (enemy.burnTurns > 0) eBadges.push(`<span class="badge burn">화상 (${enemy.burnTurns}턴)</span>`);
+    if (enemy.stunTurns > 0) eBadges.push(`<span class="badge stun">기절 (${enemy.stunTurns}턴)</span>`);
+
+    const canDuel = enemy.isBoss && !state.combat.duelUsed && enemy.hp <= enemy.maxHp * 0.5;
+    const dep = state.deputy ? DEPUTIES[state.deputy] : null;
+
+    const skillButtons = cls.skills.map(sk => {
+      const unlocked = state.lv >= sk.reqLv;
+      const cost = Math.max(1, sk.mp - d.mpCostRed);
+      const canCast = unlocked && state.mp >= cost;
+      return `
+        <div class="choice-card">
+          <div>
+            <h4>${sk.name} ${!unlocked ? `(Lv.${sk.reqLv} 해금)` : `(기력 ${cost})`}</h4>
+            <p>${sk.desc}</p>
+          </div>
+          <button class="btn-primary" ${canCast ? "" : "disabled"} onclick="playerUseSkill('${sk.id}')">
+            ${!unlocked ? "미해금 비기" : `비기 시전 (MP ${cost})`}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    stageEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:bold; color:var(--accent-yellow);">⚔️ 교전 중 · 제 ${state.combat.turn} 턴</span>
+        <span style="font-size:0.78rem; color:var(--text-muted);">[${cls.passiveName}] ${cls.passiveDesc}</span>
+      </div>
+
+      <div class="enemy-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="color:#ff9999;">${enemy.name} <span style="font-size:0.80rem; color:var(--text-muted);">(Lv.${enemy.lv} · 공격 ${enemy.atk} / 방어 ${enemy.def})</span></h3>
+          <span style="font-size:0.85rem;">HP: <b>${enemy.hp} / ${enemy.maxHp}</b></span>
+        </div>
+        <div class="bar-bg" style="margin-top:6px;">
+          <div class="bar-fill hp-fill" style="width:${(enemy.hp / enemy.maxHp) * 100}%"></div>
+        </div>
+        <div class="status-badges">${eBadges.join("")}</div>
+      </div>
+
+      <div class="card-grid">
+        <div class="choice-card">
+          <div>
+            <h4>기본 병장기 공격</h4>
+            <p>주력 능력치 기반 물리 공격 (기력 소모 없음)</p>
+          </div>
+          <button class="btn-primary" onclick="playerAttack()">일반 공격</button>
+        </div>
+        ${skillButtons}
+      </div>
+
+      <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:8px;">
+          ${dep ? `<button class="btn-purple" ${state.combat.deputyUses > 0 ? "" : "disabled"} onclick="useDeputyAssist()">🤝 부장 협공: ${dep.name.split(" ")[0]} (${state.combat.deputyUses}회)</button>` : ""}
+          ${canDuel ? `<button class="btn-primary" style="border-color:#ff6666;" onclick="startDuel()">🔥 일기토 신청 (적 체력 50% 이하!)</button>` : ""}
+        </div>
+        <button class="btn-danger" onclick="attemptFlee()">🏃 전장 이탈 (도주)</button>
+      </div>
+    `;
+    return;
+  }
+
+  // 2. Random Event View
+  if (state.pendingEvent) {
+    const ev = state.pendingEvent;
+    const z = state.expedition ? state.expedition.zone : 1;
+    const dc = 8 + z * 2;
+    let title = "", desc = "", statLabel = "";
+    if (ev.type === 1) {
+      title = "🚧 돌발 사건: 무너진 군량 수레";
+      desc = `진흙탕에 빠진 군량 수레를 발견했습니다. 무력으로 들어 올리면 보급품을 회수합니다. (무력 판정 DC ${dc})`;
+      statLabel = `무력 돌파 시도 (현재 무력: ${state.stats.str})`;
+    } else if (ev.type === 2) {
+      title = "🌿 돌발 사건: 수풀 속 함정과 매복";
+      desc = `수풀 너머에서 적 척후병들의 매복 흔적이 포착되었습니다. (신법 판정 DC ${dc})`;
+      statLabel = `신법 역습 시도 (현재 신법: ${state.stats.agi})`;
+    } else {
+      title = "⛩️ 돌발 사건: 버려진 고대 제단";
+      desc = `기이한 부적이 붙은 제단입니다. 진법을 해독하면 기운을 흡수합니다. (지략 판정 DC ${dc + 1})`;
+      statLabel = `지략 해독 시도 (현재 지략: ${state.stats.int})`;
+    }
+
+    stageEl.innerHTML = `
+      <h3 style="color:var(--accent-yellow); margin-bottom:8px;">${title}</h3>
+      <p style="font-size:0.88rem; margin-bottom:16px;">${desc}</p>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-primary" onclick="resolveEvent('attempt')">🎲 ${statLabel}</button>
+        <button class="tab-btn" onclick="resolveEvent('skip')">조용히 우회하기</button>
+      </div>
+    `;
+    return;
+  }
+
+  // 3. Expedition Proceeding
+  if (state.expedition) {
+    stageEl.innerHTML = `
+      <h3 style="color:var(--accent-yellow); margin-bottom:8px;">🚩 ${state.expedition.zone}권역 토벌 진행 중 (${state.expedition.step} / 3단계)</h3>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">
+        행낭에서 영약을 복용하거나 장비를 교체한 뒤 다음 단계로 진격하십시오.
+      </p>
+      <button class="btn-primary" onclick="advanceExpeditionStep()">⚔️ 다음 구역으로 진격</button>
+    `;
+    return;
+  }
+
+  // 4. Town Facilities
+  if (currentTab === "expedition") {
+    const regions = [
+      { z: 1, title: "1권역: 중원 평야 (입문)", cond: "제한 없음 (권장 Lv.1~5)", bonus: "평원: 군마 착용 시 ATK +10%", boss: "대현량사 / 호표기 척후대장" },
+      { z: 2, title: "2권역: 산악·변경 지대 (중급 A)", cond: "Lv.5 이상 또는 무력/지략/통솔 14+", bonus: "산지: 궁병·노병 피해 +20%, 유협 치명 +10%", boss: "흑산적 수괴 / 위나라 중앙군 교관" },
+      { z: 3, title: "3권역: 강동 수변 지대 (중급 B)", cond: "통솔/지략 14+ & 도선 통행패 소지", bonus: "수상: 모사·도사·의용군 도사 계략 +25%", boss: "강동 수적 두목 / 하북 선봉장" },
+      { z: 4, title: "4권역: 서량·북방 변방 (상급)", cond: "Lv.10+, 보물+군마 착용, 통솔 18+", bonus: "혹한: 매 턴 MP -3 (중갑/명마 면역)", boss: "서량 철기장 / 마적 대두목 / 흉노 친위장" },
+      { z: 5, title: "5권역: 심야 비경·이계 (히든)", cond: "고대의 파편 10개 + 야간 턴", bonus: "요기: 적 계략 +25%, 회복 효율 50% 감소", boss: "[최종 수괴] 태평도 비밀 교주 파재" }
+    ];
+
+    stageEl.innerHTML = `
+      <h3 style="color:var(--accent-yellow); margin-bottom:4px;">🗺️ 중원 5대 권역 출정지 선택</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted);">권역별 입장 조건과 지형 상성에 맞춰 병종·장비를 편성하고 출정하십시오.</p>
+      <div class="card-grid">
+        ${regions.map(r => {
+          const chk = checkZoneAccess(r.z);
+          return `
+            <div class="choice-card" style="${r.z === 5 ? 'border-color:var(--accent-purple);' : ''}">
+              <div>
+                <h4>${r.title}</h4>
+                <p style="color:var(--text-main); margin-bottom:3px;">조건: ${r.cond}</p>
+                <p>${r.bonus}</p>
+                <p style="color:var(--accent-yellow); margin-top:3px;">수괴: ${r.boss}</p>
+              </div>
+              <button class="${r.z >= 4 ? 'btn-danger' : 'btn-primary'}" ${chk.ok ? "" : "disabled"} onclick="startExpedition(${r.z})">
+                ${chk.ok ? `${r.z}권역 출정 (완주 ${state.zoneClear["z" + r.z] || 0}회)` : "조건 미달"}
+              </button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (currentTab === "inn") {
+    const lightHeal = Math.round(d.maxHp * (0.40 + state.stats.vit * 0.02));
+    stageEl.innerHTML = `
+      <h3 style="color:var(--accent-yellow); margin-bottom:4px;">🏮 영천 객잔 — 휴식 및 병력·부장 편성</h3>
+      <div class="card-grid">
+        <div class="choice-card">
+          <div>
+            <h4>간이 휴식 (15전)</h4>
+            <p>체력 +${lightHeal} (통솔 비례) 및 기력 40% 회복</p>
+          </div>
+          <button class="btn-primary" onclick="restInn('light')">15전 휴식</button>
+        </div>
+        <div class="choice-card">
+          <div>
+            <h4>완전 숙박 (35전)</h4>
+            <p>체력·기력 100% 회복 및 모든 상태이상 해제</p>
+          </div>
+          <button class="btn-primary" onclick="restInn('full')">35전 숙박</button>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <h4 style="color:var(--accent-yellow); font-size:0.95rem;">🚩 의용군 병종 편성 (출정 시 상시 지원 · 1부대 선택)</h4>
+        <div class="card-grid">
+          ${Object.values(TROOPS).map(t => {
+            const isCur = state.troop === t.id;
+            return `
+              <div class="choice-card" style="${isCur ? 'border-color:var(--accent-green);' : ''}">
+                <div>
+                  <h4>${t.name} ${isCur ? "(편성 중)" : `(${t.cost}전)`}</h4>
+                  <p>${t.desc}</p>
+                </div>
+                <button class="btn-primary" ${isCur ? "disabled" : ""} onclick="hireTroop('${t.id}')">
+                  ${isCur ? "현재 동행 중" : `${t.cost}전 편성`}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <h4 style="color:var(--accent-yellow); font-size:0.95rem;">🤝 역사 부장 등용 (전투 중 협공 2회 지원 · 1명 동행)</h4>
+        <div class="card-grid">
+          ${Object.values(DEPUTIES).map(dep => {
+            const isCur = state.deputy === dep.id;
+            return `
+              <div class="choice-card" style="${isCur ? 'border-color:var(--accent-green);' : ''}">
+                <div>
+                  <h4>${dep.name} <span style="font-size:0.75rem; color:var(--accent-green);">[${dep.cls}]</span></h4>
+                  <p><b>[${dep.skillName}]</b> ${dep.desc}</p>
+                </div>
+                <button class="btn-primary" ${isCur ? "disabled" : ""} onclick="hireDeputy('${dep.id}')">
+                  ${isCur ? "동행 중인 부장" : `${dep.cost}전 영입`}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  } else if (currentTab === "smith") {
+    const smithIds = ["wpn_04", "wpn_05", "wpn_06", "wpn_09", "arm_02", "arm_04", "arm_03", "mat_stone", "key_boat"];
+    const sellable = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].sell > 0);
+    const stones = getItemCount("mat_stone");
+
+    stageEl.innerHTML = `
+      <h3 style="color:var(--accent-yellow); margin-bottom:4px;">⚒️ 관영 대장간 & 병장기 제련소</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted);">보유 백련 제련석: <b style="color:var(--accent-yellow);">${stones}개</b> (착용 장비 최대 +5강 제련 가능)</p>
+
+      <div class="card-grid">
+        ${["weapon", "armor", "accessory"].map(slot => {
+          const id = state.equip[slot];
+          const lv = state.refine[slot] || 0;
+          const label = slot === "weapon" ? "병장기" : (slot === "armor" ? "갑옷" : "보물");
+          if (!id) return `<div class="choice-card"><h4>${label} 미착용</h4><p>장비를 먼저 착용하십시오.</p></div>`;
+          const costG = lv < 2 ? 40 : (lv < 4 ? 80 : 150);
+          const costS = lv < 2 ? 1 : (lv < 4 ? 2 : 3);
+          const rate = lv < 2 ? 90 : (lv < 4 ? 70 : 50);
+          return `
+            <div class="choice-card" style="border-color:var(--border-gold);">
+              <div>
+                <h4>${ITEMS[id].name} (+${lv}강)</h4>
+                <p>${lv >= 5 ? "최고 제련 경지 달성" : `다음 강화: +${lv + 1}강 (성공률 ${rate}% / ${costG}전 + 제련석 ${costS}개)`}</p>
+              </div>
+              <button class="btn-primary" ${lv >= 5 ? "disabled" : ""} onclick="refineSlot('${slot}')">
+                ${lv >= 5 ? "제련 완료" : "⚒️ 제련 시도"}
+              </button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="sub-section">
+        <h4 style="color:var(--accent-yellow); font-size:0.93rem;">병장기 · 갑옷 · 특수 물자 구매</h4>
+        <div class="card-grid">
+          ${smithIds.map(id => {
+            const it = ITEMS[id];
+            return `
+              <div class="choice-card">
+                <div>
+                  <h4>${it.name}</h4>
+                  <p>${it.desc}</p>
+                </div>
+                <button class="btn-primary" onclick="buyItem('${it.id}')">${it.buy}전 구매</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      ${sellable.length > 0 ? `
+        <div class="sub-section">
+          <h4 style="color:var(--accent-yellow); font-size:0.9rem;">보유 물품 매각</h4>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+            ${sellable.map(e => {
+              const it = ITEMS[e.id];
+              return `<button class="tab-btn" style="font-size:0.78rem;" onclick="sellItem('${it.id}')">${it.name} 매각 (+${it.sell}전)</button>`;
+            }).join("")}
+          </div>
+        </div>
+      ` : ""}
+    `;
+  } else if (currentTab === "apothecary") {
+    const shopIds = ["pot_hp_s", "pot_hp_l", "pot_mp_s", "pot_ant", "item_bomb", "acc_01", "acc_02", "acc_03"];
+    stageEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 style="color:var(--accent-yellow); margin-bottom:4px;">🌿 화타 의관 & 잡화상</h3>
+          <p style="font-size:0.82rem; color:var(--text-muted);">영약, 화공 유황탄, 보물을 구비하고 전리품을 정산합니다.</p>
+        </div>
+        <button class="btn-primary" onclick="sellAllLoot()">🪙 전리품 일괄 매각</button>
+      </div>
+      <div class="card-grid">
+        ${shopIds.map(id => {
+          const it = ITEMS[id];
+          return `
+            <div class="choice-card">
+              <div>
+                <h4>${it.name}</h4>
+                <p>${it.desc}</p>
+              </div>
+              <button class="btn-primary" onclick="buyItem('${it.id}')">${it.buy}전 구매</button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (currentTab === "market") {
+    if (marketStock.length === 0) refreshMarketStock();
+    stageEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 style="color:var(--accent-yellow); margin-bottom:4px;">🐎 허창 마시장 (군마 거래소)</h3>
+          <p style="font-size:0.82rem; color:var(--text-muted);">들릴 때마다 20종의 군마 중 무작위 3필이 입고됩니다. (공격력·회피·도주율 영구 상승)</p>
+        </div>
+        <button class="tab-btn" onclick="refreshMarketStock(); renderStage();">🔄 마방 둘러보기</button>
+      </div>
+      <div class="card-grid">
+        ${marketStock.map(id => {
+          const m = MOUNTS[id];
+          return `
+            <div class="choice-card" style="${m.tier === '전설' || m.tier === '희귀' ? 'border-color:var(--accent-yellow);' : ''}">
+              <div>
+                <h4>${m.name} <span style="font-size:0.75rem; color:var(--accent-green);">[${m.tier}]</span></h4>
+                <p>${m.desc}</p>
+              </div>
+              <button class="btn-primary" onclick="buyItem('${m.id}')">${m.buy}전 구매</button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (currentTab === "office") {
+    const curT = getTitleObj(state.titleId);
+    stageEl.innerHTML = `
+      <h3 style="color:var(--accent-yellow); margin-bottom:4px;">🏛️ 허창 관청 — 병과 전직 및 군공 포상</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted);">
+        현재 병과 직위: <b style="color:var(--accent-green);">${curT.name}</b> (출정 완주 봉록 +${curT.stipend}전) ·
+        누적 공적: <b style="color:var(--text-main);">${state.cumExp}</b> ·
+        교환 가능 군공: <b style="color:var(--accent-yellow);">${state.meritPoints || 0} 공적</b>
+      </p>
+
+      <div class="sub-section" style="margin-top:10px; padding-top:10px;">
+        <h4 style="color:var(--accent-yellow); font-size:0.93rem;">⚔️ 병과 전직 및 진급 (보병 ➔ 궁병 ➔ 기병 해금 · 자유 전환 가능)</h4>
+        <div class="card-grid">
+          ${MILITARY_TITLES.map(t => {
+            const unlocked = state.cumExp >= t.reqExp;
+            const isCurrent = state.titleId === t.id;
+            const branchColor = t.branch === "보병" ? "var(--text-main)" : (t.branch === "궁병" ? "var(--accent-green)" : "var(--accent-yellow)");
+            return `
+              <div class="choice-card" style="${isCurrent ? 'border-color:var(--accent-yellow); background:#2b2319;' : ''}">
+                <div>
+                  <h4 style="color:${branchColor};">${t.name} <span style="font-size:0.74rem; color:var(--text-muted);">[봉록 +${t.stipend}전]</span></h4>
+                  <p style="color:var(--text-main); margin-bottom:3px;">해금 조건: 누적 ${t.reqExp} 공적</p>
+                  <p>${t.desc}</p>
+                </div>
+                <button class="btn-primary" ${(!unlocked || isCurrent) ? "disabled" : ""} onclick="changeMilitaryTitle('${t.id}')">
+                  ${isCurrent ? "✅ 현재 복무 중" : (unlocked ? "병과 전환" : `잠김 (${t.reqExp} 공적 필요)`)}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <h4 style="color:var(--accent-yellow); font-size:0.93rem;">🎖️ 군공 포상 교환소 (교환용 군공 소모 · 누적 공적은 유지됨)</h4>
+        <div class="card-grid">
+          <div class="choice-card">
+            <div>
+              <h4>병법 수련서 (400 공적)</h4>
+              <p>자유 능력치 포인트 +2pt 즉시 지급</p>
+            </div>
+            <button class="btn-primary" onclick="exchangeMerit('stat')">400 공적 교환</button>
+          </div>
+          <div class="choice-card">
+            <div>
+              <h4>백련 제련석 3개 (250 공적)</h4>
+              <p>관영 대장간 장비 강화용 제련석 3개 지급</p>
+            </div>
+            <button class="btn-primary" onclick="exchangeMerit('stone')">250 공적 교환</button>
+          </div>
+          <div class="choice-card">
+            <div>
+              <h4>고대의 파편 2개 (350 공적)</h4>
+              <p>5권역 [심야 비경] 개방용 파편 2개 지급</p>
+            </div>
+            <button class="btn-primary" onclick="exchangeMerit('shard')">350 공적 교환</button>
+          </div>
+          <div class="choice-card">
+            <div>
+              <h4>관영 군마 징발권 (900 공적)</h4>
+              <p>정예~희귀 등급 명마 1필 무작위 하사</p>
+            </div>
+            <button class="btn-primary" onclick="exchangeMerit('mount')">900 공적 교환</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// ==================== 12. START MODAL & INIT ====================
+function openStartModal() {
+  const modal = document.getElementById("start-modal");
+  modal.style.display = "flex";
+  const grid = document.getElementById("class-selector");
+
+  grid.innerHTML = Object.values(CLASSES).map(c => {
+    const hp = 50 + c.stats.vit * 10 + c.stats.str * 2;
+    const mp = 20 + c.stats.int * 8;
+    const sel = c.id === selectedClassId ? "selected" : "";
+    return `
+      <div class="class-card ${sel}" onclick="selectClass('${c.id}')">
+        <h3>${c.name}</h3>
+        <div class="role">${c.role}</div>
+        <p>무력 ${c.stats.str} / 신법 ${c.stats.agi} / 지략 ${c.stats.int} / 통솔 ${c.stats.vit}</p>
+        <p>초기 HP ${hp} / MP ${mp}</p>
+        <p style="color:var(--text-main);"><b>[${c.passiveName}]</b> ${c.passiveDesc}</p>
+        <p style="font-size:0.74rem;">비기: ${c.skills.map(s => s.name).join(", ")}</p>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectClass(id) {
+  selectedClassId = id;
+  openStartModal();
+}
+
+function startNewGame() {
+  const nameInput = document.getElementById("input-username").value.trim();
+  const errEl = document.getElementById("username-error");
+  if (!nameInput) {
+    errEl.style.display = "block";
+    document.getElementById("input-username").focus();
+    return;
+  }
+  errEl.style.display = "none";
+  state = createInitialState(nameInput, selectedClassId);
+  document.getElementById("start-modal").style.display = "none";
+  clearLog();
+  addLog(`🚩 서기 190년, 지휘관 <b>[${nameInput}]</b> (${CLASSES[selectedClassId].name})이(가) 허창 수비 거점에 집결했습니다!`, "sys");
+  addLog("모든 행동은 로컬 및 클라우드 DB에 실시간 자동 저장됩니다.", "sys");
+  localStorage.setItem(NPC_RANK_KEY, JSON.stringify(DEFAULT_NPC_RANKINGS.map(n => ({ ...n }))));
+  refreshMarketStock();
+  autoSave();
+  renderAll();
+}
+
+function resumeSavedGame() {
+  if (loadSavedGame() && state) {
+    document.getElementById("start-modal").style.display = "none";
+    clearLog();
+    addLog(`📜 기존 지휘 기록 <b>[${state.username}]</b> (Lv.${state.lv} · ${getTitleObj(state.titleId).name}) 데이터를 불러왔습니다.`, "sys");
+    renderAll();
+  }
+}
+
+function loadFromCloudById() {
+  const nameInput = document.getElementById("input-username").value.trim();
+  const errEl = document.getElementById("username-error");
+  if (!nameInput) {
+    errEl.textContent = "불러올 지휘관 아이디를 먼저 입력해 주세요.";
+    errEl.style.display = "block";
+    return;
+  }
+  errEl.style.display = "none";
+  const key = sanitizeFirebaseKey(nameInput);
+  fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/saves/${key}.json`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.username) {
+        state = data;
+        if (!state.refine) state.refine = { weapon: 0, armor: 0, accessory: 0 };
+        if (!state.zoneClear.z4) { state.zoneClear.z4 = 0; state.zoneClear.z5 = 0; }
+        if (!state.titleId) state.titleId = getHighestTitleForExp(state.cumExp || 0).id;
+        if (state.meritPoints === undefined) state.meritPoints = state.cumExp || 0;
+        document.getElementById("start-modal").style.display = "none";
+        clearLog();
+        addLog(`☁️ 클라우드 DB에서 지휘관 <b>[${state.username}]</b> (Lv.${state.lv}) 기록을 성공적으로 불러왔습니다!`, "sys");
+        autoSave();
+        renderAll();
+      } else {
+        errEl.textContent = `클라우드 DB에 [${nameInput}] 아이디로 저장된 기록이 없습니다. 아래에서 새 출정을 시작하세요.`;
+        errEl.style.display = "block";
+      }
+    })
+    .catch(() => {
+      errEl.textContent = "클라우드 서버에 연결할 수 없습니다. 로컬 저장 또는 새 출정을 이용해 주세요.";
+      errEl.style.display = "block";
+    });
+}
+
+window.onload = function() {
+  fetchCloudRankings();
+  updateRankingBoard();
+  refreshMarketStock();
+  openStartModal();
+  if (loadSavedGame() && state) {
+    const banner = document.getElementById("resume-banner");
+    const infoText = document.getElementById("resume-info-text");
+    banner.style.display = "flex";
+    infoText.textContent = `${state.username} · ${CLASSES[state.classId].name} (Lv.${state.lv} / ${getTitleObj(state.titleId).name} / 누적 ${state.cumExp} 공적)`;
+    document.getElementById("input-username").value = state.username;
+    state = null; // Wait until user clicks Resume or Start New
+  }
+};
+</script>
+</body>
+</html>
