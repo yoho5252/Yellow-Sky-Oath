@@ -429,7 +429,7 @@
 
 <header>
   <div>
-    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.3 도움말·도감 확장판</span></h1>
+    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.4 표준 하드코어 경제 밸런스 패치</span></h1>
     <div class="subtitle">서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌기</div>
   </div>
   <div class="header-controls">
@@ -631,24 +631,24 @@ const CLASSES = {
 
 // 의용군 5병종 (창병대, 궁병, 노병, 의원, 도사)
 const TROOPS = {
-  spearmen: { id: "spearmen", name: "창병대", cost: 80, desc: "방어력(DEF) +3 상시 증가, 적 물리 피해 10% 경감" },
-  archers: { id: "archers", name: "궁병", cost: 85, desc: "매 턴 종료 시 적에게 신법(AGI) 35% 일제 사격 + 25% 출혈" },
-  crossbowmen: { id: "crossbowmen", name: "노병", cost: 95, desc: "매 턴 종료 시 적 방어 50% 무시 쇠뇌 사격 (무력+신법 25%)" },
-  physicians: { id: "physicians", name: "의원", cost: 100, desc: "매 턴 종료 시 체력 +8 회복 + 20% 확률 출혈·화상 1종 정화" },
-  taoist_corps: { id: "taoist_corps", name: "도사", cost: 100, desc: "매 턴 종료 시 기력 +4 회복 + 계략 공격력(MATK) +3 상시 증가" }
+  spearmen: { id: "spearmen", name: "창병대", cost: 300, upkeep: 20, desc: "방어력(DEF) +3 상시 증가, 적 물리 피해 10% 경감 (출정 군량 20전/회)" },
+  archers: { id: "archers", name: "궁병", cost: 330, upkeep: 22, desc: "매 턴 종료 시 적에게 신법(AGI) 35% 일제 사격 + 25% 출혈 (군량 22전/회)" },
+  crossbowmen: { id: "crossbowmen", name: "노병", cost: 380, upkeep: 25, desc: "매 턴 종료 시 적 방어 50% 무시 쇠뇌 사격 (군량 25전/회)" },
+  physicians: { id: "physicians", name: "의원", cost: 420, upkeep: 30, desc: "매 턴 종료 시 체력 +8 회복 + 20% 확률 출혈·화상 1종 정화 (군량 30전/회)" },
+  taoist_corps: { id: "taoist_corps", name: "도사", cost: 450, upkeep: 35, desc: "매 턴 종료 시 기력 +4 회복 + 계략 공격력(MATK) +3 상시 증가 (군량 35전/회)" }
 };
 
 // 영입 가능 부장 9인 (주창, 요화, 간옹, 손건, 보즐, 감택, 이전, 우금, 악진)
 const DEPUTIES = {
-  zhou_cang: { id: "zhou_cang", name: "주창 (周倉)", cls: "무장형", cost: 140, skillName: "황천 철퇴 강타", desc: "물리 피해 120% + 40% 확률 1턴 기절 유발" },
-  liao_hua: { id: "liao_hua", name: "요화 (廖化)", cls: "유협형", cost: 140, skillName: "산악 기습 베기", desc: "치명타 확정 물리 피해 110% + 2턴간 출혈 부여" },
-  jian_yong: { id: "jian_yong", name: "간옹 (簡雍)", cls: "유협형", cost: 140, skillName: "유세가의 허실 찌르기", desc: "신법 기반 피해 110% + 2턴간 지휘관 회피율 +20%" },
-  sun_qian: { id: "sun_qian", name: "손건 (孫乾)", cls: "모사형", cost: 150, skillName: "온후한 군무 보급", desc: "체력 25 및 기력 12 즉시 회복 + 출혈·화상 해제" },
-  bu_zhi: { id: "bu_zhi", name: "보즐 (步騭)", cls: "모사형", cost: 150, skillName: "강동 학자의 화계", desc: "계략 피해 125% + 50% 확률 2턴간 화상 부여" },
-  kan_ze: { id: "kan_ze", name: "감택 (闞澤)", cls: "도사형", cost: 160, skillName: "오행 점술 부적", desc: "계략 피해 120% + 2턴간 18 수치 부적 보호막 생성" },
-  li_dian: { id: "li_dian", name: "이전 (李典)", cls: "무장형", cost: 150, skillName: "학구적 진형 정비", desc: "2턴간 지휘관 방어력 +20% 및 보호막 +12 부여" },
-  yu_jin: { id: "yu_jin", name: "우금 (于禁)", cls: "무장형", cost: 160, skillName: "엄격한 군율 호령", desc: "물리 피해 115% + 2턴간 적 공격력 15% 감소" },
-  yue_jin: { id: "yue_jin", name: "악진 (樂進)", cls: "무장형", cost: 160, skillName: "선등 돌격 참격", desc: "방어 40% 관통 물리 피해 130% (보스·방어 적 +20%)" }
+  zhou_cang: { id: "zhou_cang", name: "주창 (周倉)", cls: "무장형", cost: 650, skillName: "황천 철퇴 강타", desc: "물리 피해 120% + 40% 확률 1턴 기절 유발" },
+  liao_hua: { id: "liao_hua", name: "요화 (廖化)", cls: "유협형", cost: 600, skillName: "산악 기습 베기", desc: "치명타 확정 물리 피해 110% + 2턴간 출혈 부여" },
+  jian_yong: { id: "jian_yong", name: "간옹 (簡雍)", cls: "유협형", cost: 600, skillName: "유세가의 허실 찌르기", desc: "신법 기반 피해 110% + 2턴간 지휘관 회피율 +20%" },
+  sun_qian: { id: "sun_qian", name: "손건 (孫乾)", cls: "모사형", cost: 800, skillName: "온후한 군무 보급", desc: "체력 25 및 기력 12 즉시 회복 + 출혈·화상 해제" },
+  bu_zhi: { id: "bu_zhi", name: "보즐 (步騭)", cls: "모사형", cost: 750, skillName: "강동 학자의 화계", desc: "계략 피해 125% + 50% 확률 2턴간 화상 부여" },
+  kan_ze: { id: "kan_ze", name: "감택 (闞澤)", cls: "도사형", cost: 850, skillName: "오행 점술 부적", desc: "계략 피해 120% + 2턴간 18 수치 부적 보호막 생성" },
+  li_dian: { id: "li_dian", name: "이전 (李典)", cls: "무장형", cost: 750, skillName: "학구적 진형 정비", desc: "2턴간 지휘관 방어력 +20% 및 보호막 +12 부여" },
+  yu_jin: { id: "yu_jin", name: "우금 (于禁)", cls: "무장형", cost: 900, skillName: "엄격한 군율 호령", desc: "물리 피해 115% + 2턴간 적 공격력 15% 감소" },
+  yue_jin: { id: "yue_jin", name: "악진 (樂進)", cls: "무장형", cost: 950, skillName: "선등 돌격 참격", desc: "방어 40% 관통 물리 피해 130% (보스·방어 적 +20%)" }
 };
 
 // 병과 칭호 및 군공 등급 (보병 -> 궁병 -> 기병)
@@ -676,26 +676,26 @@ function getHighestTitleForExp(cumExp) {
 
 // 군마 20종
 const MOUNTS = {
-  hrs_01: { id: "hrs_01", type: "mount", tier: "일반", name: "둔한 노새", atk: 1, eva: 1, flee: 3, buy: 180, sell: 70, desc: "ATK +1, 회피 +1%, 도주 +3%" },
-  hrs_02: { id: "hrs_02", type: "mount", tier: "일반", name: "야윈 역참마", atk: 1, eva: 2, flee: 5, buy: 210, sell: 85, desc: "ATK +1, 회피 +2%, 도주 +5%" },
-  hrs_03: { id: "hrs_03", type: "mount", tier: "일반", name: "갈색 밭갈이말", atk: 2, eva: 1, flee: 4, buy: 230, sell: 90, desc: "ATK +2, 회피 +1%, 도주 +4%" },
-  hrs_04: { id: "hrs_04", type: "mount", tier: "일반", name: "연산 토종마", atk: 2, eva: 2, flee: 5, buy: 250, sell: 100, desc: "ATK +2, 회피 +2%, 도주 +5%" },
-  hrs_05: { id: "hrs_05", type: "mount", tier: "일반", name: "회색 초원마", atk: 2, eva: 3, flee: 6, buy: 270, sell: 110, desc: "ATK +2, 회피 +3%, 도주 +6%" },
-  hrs_06: { id: "hrs_06", type: "mount", tier: "일반", name: "백점박이 순찰마", atk: 3, eva: 2, flee: 6, buy: 290, sell: 115, desc: "ATK +3, 회피 +2%, 도주 +6%" },
-  hrs_07: { id: "hrs_07", type: "mount", tier: "일반", name: "기주 군용마", atk: 3, eva: 3, flee: 5, buy: 310, sell: 125, desc: "ATK +3, 회피 +3%, 도주 +5%" },
-  hrs_08: { id: "hrs_08", type: "mount", tier: "일반", name: "병주 산악마", atk: 3, eva: 3, flee: 7, buy: 330, sell: 130, desc: "ATK +3, 회피 +3%, 도주 +7%" },
-  hrs_09: { id: "hrs_09", type: "mount", tier: "정예", name: "서량 철갑마", atk: 5, def: 2, eva: 2, flee: 6, coldImmune: true, buy: 450, sell: 180, desc: "ATK +5, DEF +2, 회피 +2%, 도주 +6% (서량 혹한 면역)" },
-  hrs_10: { id: "hrs_10", type: "mount", tier: "정예", name: "오환 돌격마", atk: 6, eva: 4, flee: 8, buy: 480, sell: 190, desc: "ATK +6, 회피 +4%, 도주 +8%" },
-  hrs_11: { id: "hrs_11", type: "mount", tier: "정예", name: "선비 질풍마", atk: 4, eva: 6, flee: 12, buy: 500, sell: 200, desc: "ATK +4, 회피 +6%, 도주 +12%" },
-  hrs_12: { id: "hrs_12", type: "mount", tier: "정예", name: "유주 흑총마", atk: 5, eva: 5, flee: 10, buy: 520, sell: 210, desc: "ATK +5, 회피 +5%, 도주 +10%" },
-  hrs_13: { id: "hrs_13", type: "mount", tier: "정예", name: "백마의종 준마", atk: 5, crit: 3, eva: 5, flee: 10, buy: 550, sell: 220, desc: "ATK +5, 치명타 +3%, 회피 +5%, 도주 +10%" },
-  hrs_14: { id: "hrs_14", type: "mount", tier: "정예", name: "남만 험로마", atk: 6, res: 5, eva: 4, flee: 9, buy: 560, sell: 225, desc: "ATK +6, 저항 +5%, 회피 +4%, 도주 +9%" },
-  hrs_15: { id: "hrs_15", type: "mount", tier: "정예", name: "대완 혈통마", atk: 7, eva: 5, flee: 11, buy: 600, sell: 240, desc: "ATK +7, 회피 +5%, 도주 +11%" },
-  hrs_16: { id: "hrs_16", type: "mount", tier: "희귀", name: "백학(白鶴)", atk: 8, matk: 5, eva: 8, flee: 16, coldImmune: true, buy: 850, sell: 340, desc: "ATK +8, MATK +5, 회피 +8%, 도주 +16%" },
-  hrs_17: { id: "hrs_17", type: "mount", tier: "희귀", name: "조황비전(爪黃飛電)", atk: 9, matk: 6, eva: 8, flee: 15, coldImmune: true, buy: 920, sell: 370, desc: "ATK +9, MATK +6, 회피 +8%, 도주 +15%" },
-  hrs_18: { id: "hrs_18", type: "mount", tier: "희귀", name: "절영(絕影)", atk: 9, eva: 11, flee: 20, coldImmune: true, buy: 980, sell: 390, desc: "ATK +9, 회피 +11%, 도주 +20% (그림자 회피)" },
-  hrs_19: { id: "hrs_19", type: "mount", tier: "희귀", name: "적로(的盧)", atk: 10, eva: 9, flee: 22, coldImmune: true, buy: 1050, sell: 420, desc: "ATK +10, 회피 +9%, 도주 +22% (위기 탈출)" },
-  hrs_20: { id: "hrs_20", type: "mount", tier: "전설", name: "적토마(赤兔馬)", atk: 14, crit: 5, eva: 10, flee: 25, coldImmune: true, buy: 1200, sell: 480, desc: "ATK +14, 치명타 +5%, 회피 +10%, 도주 +25%" }
+  hrs_01: { id: "hrs_01", type: "mount", tier: "일반", name: "둔한 노새", atk: 1, eva: 1, flee: 3, buy: 450, sell: 160, desc: "ATK +1, 회피 +1%, 도주 +3%" },
+  hrs_02: { id: "hrs_02", type: "mount", tier: "일반", name: "야윈 역참마", atk: 1, eva: 2, flee: 5, buy: 490, sell: 175, desc: "ATK +1, 회피 +2%, 도주 +5%" },
+  hrs_03: { id: "hrs_03", type: "mount", tier: "일반", name: "갈색 밭갈이말", atk: 2, eva: 1, flee: 4, buy: 530, sell: 190, desc: "ATK +2, 회피 +1%, 도주 +4%" },
+  hrs_04: { id: "hrs_04", type: "mount", tier: "일반", name: "연산 토종마", atk: 2, eva: 2, flee: 5, buy: 570, sell: 205, desc: "ATK +2, 회피 +2%, 도주 +5%" },
+  hrs_05: { id: "hrs_05", type: "mount", tier: "일반", name: "회색 초원마", atk: 2, eva: 3, flee: 6, buy: 610, sell: 220, desc: "ATK +2, 회피 +3%, 도주 +6%" },
+  hrs_06: { id: "hrs_06", type: "mount", tier: "일반", name: "백점박이 순찰마", atk: 3, eva: 2, flee: 6, buy: 650, sell: 235, desc: "ATK +3, 회피 +2%, 도주 +6%" },
+  hrs_07: { id: "hrs_07", type: "mount", tier: "일반", name: "기주 군용마", atk: 3, eva: 3, flee: 5, buy: 700, sell: 250, desc: "ATK +3, 회피 +3%, 도주 +5%" },
+  hrs_08: { id: "hrs_08", type: "mount", tier: "일반", name: "병주 산악마", atk: 3, eva: 3, flee: 7, buy: 750, sell: 270, desc: "ATK +3, 회피 +3%, 도주 +7%" },
+  hrs_09: { id: "hrs_09", type: "mount", tier: "정예", name: "서량 철갑마", atk: 5, def: 2, eva: 2, flee: 6, coldImmune: true, buy: 1200, sell: 430, desc: "ATK +5, DEF +2, 회피 +2%, 도주 +6% (서량 혹한 면역)" },
+  hrs_10: { id: "hrs_10", type: "mount", tier: "정예", name: "오환 돌격마", atk: 6, eva: 4, flee: 8, buy: 1300, sell: 470, desc: "ATK +6, 회피 +4%, 도주 +8%" },
+  hrs_11: { id: "hrs_11", type: "mount", tier: "정예", name: "선비 질풍마", atk: 4, eva: 6, flee: 12, buy: 1400, sell: 500, desc: "ATK +4, 회피 +6%, 도주 +12%" },
+  hrs_12: { id: "hrs_12", type: "mount", tier: "정예", name: "유주 흑총마", atk: 5, eva: 5, flee: 10, buy: 1500, sell: 540, desc: "ATK +5, 회피 +5%, 도주 +10%" },
+  hrs_13: { id: "hrs_13", type: "mount", tier: "정예", name: "백마의종 준마", atk: 5, crit: 3, eva: 5, flee: 10, buy: 1600, sell: 580, desc: "ATK +5, 치명타 +3%, 회피 +5%, 도주 +10%" },
+  hrs_14: { id: "hrs_14", type: "mount", tier: "정예", name: "남만 험로마", atk: 6, res: 5, eva: 4, flee: 9, buy: 1700, sell: 610, desc: "ATK +6, 저항 +5%, 회피 +4%, 도주 +9%" },
+  hrs_15: { id: "hrs_15", type: "mount", tier: "정예", name: "대완 혈통마", atk: 7, eva: 5, flee: 11, buy: 1800, sell: 650, desc: "ATK +7, 회피 +5%, 도주 +11%" },
+  hrs_16: { id: "hrs_16", type: "mount", tier: "희귀", name: "백학(白鶴)", atk: 8, matk: 5, eva: 8, flee: 16, coldImmune: true, buy: 2400, sell: 860, desc: "ATK +8, MATK +5, 회피 +8%, 도주 +16%" },
+  hrs_17: { id: "hrs_17", type: "mount", tier: "희귀", name: "조황비전(爪黃飛電)", atk: 9, matk: 6, eva: 8, flee: 15, coldImmune: true, buy: 2700, sell: 970, desc: "ATK +9, MATK +6, 회피 +8%, 도주 +15%" },
+  hrs_18: { id: "hrs_18", type: "mount", tier: "희귀", name: "절영(絕影)", atk: 9, eva: 11, flee: 20, coldImmune: true, buy: 3000, sell: 1080, desc: "ATK +9, 회피 +11%, 도주 +20% (그림자 회피)" },
+  hrs_19: { id: "hrs_19", type: "mount", tier: "희귀", name: "적로(的盧)", atk: 10, eva: 9, flee: 22, coldImmune: true, buy: 3300, sell: 1190, desc: "ATK +10, 회피 +9%, 도주 +22% (위기 탈출)" },
+  hrs_20: { id: "hrs_20", type: "mount", tier: "전설", name: "적토마(赤兔馬)", atk: 14, crit: 5, eva: 10, flee: 25, coldImmune: true, buy: 4500, sell: 1620, desc: "ATK +14, 치명타 +5%, 회피 +10%, 도주 +25%" }
 };
 
 const ITEMS = {
@@ -704,10 +704,10 @@ const ITEMS = {
   wpn_02: { id: "wpn_02", type: "weapon", name: "청동 비수", rec: "유협형", atk: 4, crit: 5, buy: 30, sell: 10, desc: "ATK +4, 치명타 +5% (유협 초기)" },
   wpn_03: { id: "wpn_03", type: "weapon", name: "대나무 학우선", rec: "모사형", matk: 6, maxMp: 10, buy: 30, sell: 10, desc: "MATK +6, 최대 기력 +10 (모사 초기)" },
   wpn_08: { id: "wpn_08", type: "weapon", name: "복숭아나무 법검", rec: "도사형", atk: 2, matk: 5, res: 5, buy: 30, sell: 10, desc: "ATK +2, MATK +5, 저항 +5% (도사 초기)" },
-  wpn_04: { id: "wpn_04", type: "weapon", name: "백련강 장창", rec: "무장형", atk: 11, maxHp: 15, buy: 110, sell: 45, desc: "ATK +11, 최대 체력 +15" },
-  wpn_05: { id: "wpn_05", type: "weapon", name: "어장검(魚腸劍)", rec: "유협형", atk: 9, crit: 10, bleedBonus: 2, buy: 115, sell: 45, desc: "ATK +9, 치명타 +10%, 출혈 피해 +2" },
-  wpn_06: { id: "wpn_06", type: "weapon", name: "백우 학우선", rec: "모사형", matk: 13, mpCostRed: 2, buy: 120, sell: 50, desc: "MATK +13, 계략 기력 소모 -2" },
-  wpn_09: { id: "wpn_09", type: "weapon", name: "칠성 청동법검", rec: "도사형", atk: 4, matk: 12, maxMp: 15, shieldBonus: 5, buy: 120, sell: 50, desc: "MATK +12, 기력 +15, 보호막 +5" },
+  wpn_04: { id: "wpn_04", type: "weapon", name: "백련강 장창", rec: "무장형", atk: 11, maxHp: 15, buy: 320, sell: 110, desc: "ATK +11, 최대 체력 +15" },
+  wpn_05: { id: "wpn_05", type: "weapon", name: "어장검(魚腸劍)", rec: "유협형", atk: 9, crit: 10, bleedBonus: 2, buy: 340, sell: 120, desc: "ATK +9, 치명타 +10%, 출혈 피해 +2" },
+  wpn_06: { id: "wpn_06", type: "weapon", name: "백우 학우선", rec: "모사형", matk: 13, mpCostRed: 2, buy: 360, sell: 125, desc: "MATK +13, 계략 기력 소모 -2" },
+  wpn_09: { id: "wpn_09", type: "weapon", name: "칠성 청동법검", rec: "도사형", atk: 4, matk: 12, maxMp: 15, shieldBonus: 5, buy: 380, sell: 130, desc: "MATK +12, 기력 +15, 보호막 +5" },
 
   // Region Drop Weapons
   wpn_qinggang: { id: "wpn_qinggang", type: "weapon", name: "[1권역 명검] 청강검", rec: "유협/무장", atk: 13, armorPen: 0.25, buy: 0, sell: 95, desc: "ATK +13, 적 방어력 25% 무시" },
@@ -719,30 +719,30 @@ const ITEMS = {
 
   // Armors
   arm_01: { id: "arm_01", type: "armor", name: "거친 삼베 전포", def: 2, buy: 25, sell: 8, desc: "초기 방어구 (DEF +2)" },
-  arm_02: { id: "arm_02", type: "armor", name: "무두질 가죽 흉갑", def: 5, eva: 4, buy: 95, sell: 40, desc: "DEF +5, 회피율 +4%" },
-  arm_04: { id: "arm_04", type: "armor", name: "도사 비단 도포", def: 4, maxMp: 25, matk: 4, buy: 110, sell: 45, desc: "DEF +4, 최대 기력 +25, MATK +4" },
-  arm_03: { id: "arm_03", type: "armor", name: "현철 찰갑", def: 9, maxHp: 30, eva: -3, coldImmune: true, buy: 130, sell: 55, desc: "DEF +9, 최대 체력 +30, 회피 -3% (서량 혹한 면역)" },
+  arm_02: { id: "arm_02", type: "armor", name: "무두질 가죽 흉갑", def: 5, eva: 4, buy: 280, sell: 95, desc: "DEF +5, 회피율 +4%" },
+  arm_04: { id: "arm_04", type: "armor", name: "도사 비단 도포", def: 4, maxMp: 25, matk: 4, buy: 340, sell: 115, desc: "DEF +4, 최대 기력 +25, MATK +4" },
+  arm_03: { id: "arm_03", type: "armor", name: "현철 찰갑", def: 9, maxHp: 30, eva: -3, coldImmune: true, buy: 450, sell: 155, desc: "DEF +9, 최대 체력 +30, 회피 -3% (서량 혹한 면역)" },
   arm_baiyin: { id: "arm_baiyin", type: "armor", name: "[4권역 보구] 백은사자투구", def: 14, maxHp: 40, res: 20, coldImmune: true, buy: 0, sell: 240, desc: "DEF +14, 체력 +40, 저항 +20%, 서량 혹한·모래폭풍 면역" },
 
   // Accessories & Secret Manuals
-  acc_01: { id: "acc_01", type: "accessory", name: "이리 이빨 부적", atk: 3, crit: 3, buy: 75, sell: 30, desc: "ATK +3, 치명타 확률 +3%" },
-  acc_02: { id: "acc_02", type: "accessory", name: "청동 호신경", def: 2, res: 15, buy: 80, sell: 32, desc: "DEF +2, 상태이상 저항 +15%" },
-  acc_03: { id: "acc_03", type: "accessory", name: "태평도 옥패", def: 1, matk: 3, regenMp: 2, buy: 85, sell: 35, desc: "DEF +1, MATK +3, 매 턴 기력 2 재생" },
+  acc_01: { id: "acc_01", type: "accessory", name: "이리 이빨 부적", atk: 3, crit: 3, buy: 220, sell: 75, desc: "ATK +3, 치명타 확률 +3%" },
+  acc_02: { id: "acc_02", type: "accessory", name: "청동 호신경", def: 2, res: 15, buy: 240, sell: 85, desc: "DEF +2, 상태이상 저항 +15%" },
+  acc_03: { id: "acc_03", type: "accessory", name: "태평도 옥패", def: 1, matk: 3, regenMp: 2, buy: 260, sell: 90, desc: "DEF +1, MATK +3, 매 턴 기력 2 재생" },
   acc_taiping: { id: "acc_taiping", type: "accessory", name: "[1권역 비서] 태평요술서", matk: 11, maxMp: 25, magicMult: 1.10, buy: 0, sell: 110, desc: "MATK +11, 최대 기력 +25, 계략 위력 +10%" },
   acc_wuzi: { id: "acc_wuzi", type: "accessory", name: "[2권역 병서] 오자병법", atk: 6, def: 5, armyBonus: 1.25, buy: 0, sell: 150, desc: "ATK +6, DEF +5, 의용군 병종 및 부장 협공 위력 +25%" },
   acc_qingling: { id: "acc_qingling", type: "accessory", name: "[5권역 전설] 태평청령도", matk: 22, regenHp: 8, regenMp: 6, mpCostRed: 3, buy: 0, sell: 350, desc: "MATK +22, 매 턴 HP 8/MP 6 재생, 기술 소모 -3" },
   acc_shangjun: { id: "acc_shangjun", type: "accessory", name: "[5권역 전설] 상군서", atk: 20, def: 8, critMult: 2.0, buy: 0, sell: 350, desc: "ATK +20, DEF +8, 치명타 피해 2.0배 증폭" },
 
   // Consumables & Special Materials
-  pot_hp_s: { id: "pot_hp_s", type: "consumable", name: "금창약", buy: 20, sell: 8, desc: "체력 55 즉시 회복" },
-  pot_hp_l: { id: "pot_hp_l", type: "consumable", name: "대환단", buy: 55, sell: 22, desc: "체력 130 즉시 회복" },
-  pot_mp_s: { id: "pot_mp_s", type: "consumable", name: "청심단", buy: 25, sell: 10, desc: "기력 35 즉시 회복" },
-  pot_ant: { id: "pot_ant", type: "consumable", name: "해독 환약", buy: 15, sell: 6, desc: "출혈 및 화상 즉시 해제 + 체력 15 회복" },
-  item_bomb: { id: "item_bomb", type: "consumable", name: "화공 유황탄", buy: 40, sell: 16, desc: "[전투용] 방어 무시 25 고정 피해 + 2턴 화상" },
+  pot_hp_s: { id: "pot_hp_s", type: "consumable", name: "금창약", buy: 45, sell: 15, desc: "체력 55 즉시 회복" },
+  pot_hp_l: { id: "pot_hp_l", type: "consumable", name: "대환단", buy: 140, sell: 48, desc: "체력 130 즉시 회복" },
+  pot_mp_s: { id: "pot_mp_s", type: "consumable", name: "청심단", buy: 55, sell: 18, desc: "기력 35 즉시 회복" },
+  pot_ant: { id: "pot_ant", type: "consumable", name: "해독 환약", buy: 35, sell: 12, desc: "출혈 및 화상 즉시 해제 + 체력 15 회복" },
+  item_bomb: { id: "item_bomb", type: "consumable", name: "화공 유황탄", buy: 110, sell: 38, desc: "[전투용] 방어 무시 25 고정 피해 + 2턴 화상" },
 
-  mat_stone: { id: "mat_stone", type: "material", name: "백련 제련석", buy: 35, sell: 15, desc: "관영 대장간에서 장비 제련(+1~+5)에 사용" },
+  mat_stone: { id: "mat_stone", type: "material", name: "백련 제련석", buy: 120, sell: 40, desc: "관영 대장간에서 장비 제련(+1~+5)에 사용" },
   mat_shard: { id: "mat_shard", type: "material", name: "고대의 파편", buy: 0, sell: 25, desc: "10개 수집 시 야간에 5권역 [심야 비경] 개방" },
-  key_boat: { id: "key_boat", type: "key", name: "강동 도선 통행패", buy: 250, sell: 100, desc: "3권역 [강동 수변 지대] 출정 필수 선박 증서" },
+  key_boat: { id: "key_boat", type: "key", name: "강동 도선 통행패", buy: 600, sell: 200, desc: "3권역 [강동 수변 지대] 출정 필수 선박 증서" },
 
   // Loot
   loot_band: { id: "loot_band", type: "loot", name: "누런 두건 조각", buy: 0, sell: 12, desc: "황건 잔당 표식 (매각용)" },
@@ -755,39 +755,39 @@ const ITEMS = {
 
 const ENEMIES = {
   // 1권역: 중원 평야
-  z1_bandit: { id: "z1_bandit", name: "황건 도적떼", lv: 1, maxHp: 65, atk: 14, def: 3, agi: 7, exp: 35, goldMin: 15, goldMax: 24, drops: [{ id: "loot_band", chance: 1.0 }] },
-  z1_deserter: { id: "z1_deserter", name: "탈영병 약탈단", lv: 2, maxHp: 80, atk: 16, def: 5, agi: 6, exp: 42, goldMin: 20, goldMax: 30, drops: [{ id: "loot_band", chance: 0.8 }, { id: "pot_hp_s", chance: 0.3 }] },
-  z1_wolf: { id: "z1_wolf", name: "야생 늑대 무리", lv: 2, maxHp: 70, atk: 17, def: 3, agi: 11, exp: 40, goldMin: 18, goldMax: 26, drops: [{ id: "mat_shard", chance: 0.25 }] },
-  boss_z1_a: { id: "boss_z1_a", name: "[중간보스] 황건 잔당 대현량사", lv: 4, isBoss: true, isTaoist: true, maxHp: 175, atk: 22, def: 7, agi: 8, exp: 110, goldMin: 75, goldMax: 95, drops: [{ id: "acc_taiping", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
-  boss_z1_b: { id: "boss_z1_b", name: "[중간보스] 조조군 호표기 척후대장", lv: 4, isBoss: true, maxHp: 190, atk: 24, def: 9, agi: 9, exp: 115, goldMin: 80, goldMax: 100, drops: [{ id: "wpn_qinggang", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
+  z1_bandit: { id: "z1_bandit", name: "황건 도적떼", lv: 1, maxHp: 65, atk: 14, def: 3, agi: 7, exp: 35, goldMin: 12, goldMax: 19, drops: [{ id: "loot_band", chance: 1.0 }] },
+  z1_deserter: { id: "z1_deserter", name: "탈영병 약탈단", lv: 2, maxHp: 80, atk: 16, def: 5, agi: 6, exp: 42, goldMin: 16, goldMax: 24, drops: [{ id: "loot_band", chance: 0.8 }, { id: "pot_hp_s", chance: 0.3 }] },
+  z1_wolf: { id: "z1_wolf", name: "야생 늑대 무리", lv: 2, maxHp: 70, atk: 17, def: 3, agi: 11, exp: 40, goldMin: 14, goldMax: 21, drops: [{ id: "mat_shard", chance: 0.25 }] },
+  boss_z1_a: { id: "boss_z1_a", name: "[중간보스] 황건 잔당 대현량사", lv: 4, isBoss: true, isTaoist: true, maxHp: 175, atk: 22, def: 7, agi: 8, exp: 110, goldMin: 60, goldMax: 76, drops: [{ id: "acc_taiping", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+  boss_z1_b: { id: "boss_z1_b", name: "[중간보스] 조조군 호표기 척후대장", lv: 4, isBoss: true, maxHp: 190, atk: 24, def: 9, agi: 9, exp: 115, goldMin: 64, goldMax: 80, drops: [{ id: "wpn_qinggang", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
 
   // 2권역: 산악·변경 지대
-  z2_heishan: { id: "z2_heishan", name: "흑산 척후병", lv: 6, maxHp: 135, atk: 25, def: 8, agi: 12, exp: 75, goldMin: 35, goldMax: 48, drops: [{ id: "loot_tally", chance: 0.9 }, { id: "mat_stone", chance: 0.35 }] },
-  z2_tiger: { id: "z2_tiger", name: "산악 맹호", lv: 7, maxHp: 150, atk: 30, def: 7, agi: 14, exp: 85, goldMin: 40, goldMax: 55, drops: [{ id: "mat_shard", chance: 0.4 }] },
-  z2_guard: { id: "z2_guard", name: "관도 잔존 수비병", lv: 7, maxHp: 170, atk: 24, def: 15, agi: 5, exp: 85, goldMin: 42, goldMax: 58, drops: [{ id: "loot_seal", chance: 0.5 }, { id: "mat_stone", chance: 0.4 }] },
-  boss_z2_a: { id: "boss_z2_a", name: "[중간보스] 흑산적 수괴", lv: 8, isBoss: true, maxHp: 280, atk: 33, def: 14, agi: 11, exp: 190, goldMin: 130, goldMax: 160, drops: [{ id: "wpn_shuji", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
-  boss_z2_b: { id: "boss_z2_b", name: "[중간보스] 위나라 중앙군 교관", lv: 8, isBoss: true, maxHp: 295, atk: 34, def: 16, agi: 10, exp: 200, goldMin: 140, goldMax: 170, drops: [{ id: "acc_wuzi", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+  z2_heishan: { id: "z2_heishan", name: "흑산 척후병", lv: 6, maxHp: 135, atk: 25, def: 8, agi: 12, exp: 75, goldMin: 28, goldMax: 38, drops: [{ id: "loot_tally", chance: 0.9 }, { id: "mat_stone", chance: 0.35 }] },
+  z2_tiger: { id: "z2_tiger", name: "산악 맹호", lv: 7, maxHp: 150, atk: 30, def: 7, agi: 14, exp: 85, goldMin: 32, goldMax: 44, drops: [{ id: "mat_shard", chance: 0.4 }] },
+  z2_guard: { id: "z2_guard", name: "관도 잔존 수비병", lv: 7, maxHp: 170, atk: 24, def: 15, agi: 5, exp: 85, goldMin: 34, goldMax: 46, drops: [{ id: "loot_seal", chance: 0.5 }, { id: "mat_stone", chance: 0.4 }] },
+  boss_z2_a: { id: "boss_z2_a", name: "[중간보스] 흑산적 수괴", lv: 8, isBoss: true, maxHp: 280, atk: 33, def: 14, agi: 11, exp: 190, goldMin: 104, goldMax: 128, drops: [{ id: "wpn_shuji", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
+  boss_z2_b: { id: "boss_z2_b", name: "[중간보스] 위나라 중앙군 교관", lv: 8, isBoss: true, maxHp: 295, atk: 34, def: 16, agi: 10, exp: 200, goldMin: 112, goldMax: 136, drops: [{ id: "acc_wuzi", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
 
   // 3권역: 강동 수변 지대
-  z3_pirate: { id: "z3_pirate", name: "강동 수적 조졸", lv: 7, maxHp: 145, atk: 27, def: 9, agi: 15, exp: 85, goldMin: 42, goldMax: 58, drops: [{ id: "loot_tally", chance: 0.9 }, { id: "mat_shard", chance: 0.35 }] },
-  z3_viper: { id: "z3_viper", name: "늪지 독사떼", lv: 7, maxHp: 130, atk: 28, def: 7, agi: 13, exp: 85, goldMin: 38, goldMax: 52, drops: [{ id: "pot_ant", chance: 0.5 }, { id: "mat_stone", chance: 0.35 }] },
-  z3_turtle: { id: "z3_turtle", name: "수변 현무거북", lv: 8, physResist: 0.5, magicWeak: 1.4, maxHp: 185, atk: 25, def: 22, agi: 4, exp: 95, goldMin: 48, goldMax: 65, drops: [{ id: "mat_stone", chance: 0.5 }, { id: "mat_shard", chance: 0.45 }] },
-  boss_z3_a: { id: "boss_z3_a", name: "[중간보스] 강동 수적 두목", lv: 9, isBoss: true, maxHp: 300, atk: 35, def: 14, agi: 15, exp: 210, goldMin: 150, goldMax: 180, drops: [{ id: "wpn_guding", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
-  boss_z3_b: { id: "boss_z3_b", name: "[중간보스] 원소군 하북 선봉장", lv: 9, isBoss: true, maxHp: 320, atk: 37, def: 17, agi: 11, exp: 220, goldMin: 160, goldMax: 190, drops: [{ id: "wpn_sanjian", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
+  z3_pirate: { id: "z3_pirate", name: "강동 수적 조졸", lv: 7, maxHp: 145, atk: 27, def: 9, agi: 15, exp: 85, goldMin: 34, goldMax: 46, drops: [{ id: "loot_tally", chance: 0.9 }, { id: "mat_shard", chance: 0.35 }] },
+  z3_viper: { id: "z3_viper", name: "늪지 독사떼", lv: 7, maxHp: 130, atk: 28, def: 7, agi: 13, exp: 85, goldMin: 30, goldMax: 42, drops: [{ id: "pot_ant", chance: 0.5 }, { id: "mat_stone", chance: 0.35 }] },
+  z3_turtle: { id: "z3_turtle", name: "수변 현무거북", lv: 8, physResist: 0.5, magicWeak: 1.4, maxHp: 185, atk: 25, def: 22, agi: 4, exp: 95, goldMin: 38, goldMax: 52, drops: [{ id: "mat_stone", chance: 0.5 }, { id: "mat_shard", chance: 0.45 }] },
+  boss_z3_a: { id: "boss_z3_a", name: "[중간보스] 강동 수적 두목", lv: 9, isBoss: true, maxHp: 300, atk: 35, def: 14, agi: 15, exp: 210, goldMin: 120, goldMax: 144, drops: [{ id: "wpn_guding", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+  boss_z3_b: { id: "boss_z3_b", name: "[중간보스] 원소군 하북 선봉장", lv: 9, isBoss: true, maxHp: 320, atk: 37, def: 17, agi: 11, exp: 220, goldMin: 128, goldMax: 152, drops: [{ id: "wpn_sanjian", chance: 0.65 }, { id: "mat_stone", chance: 1.0 }] },
 
   // 4권역: 서량·북방 변방
-  z4_cavalry: { id: "z4_cavalry", name: "서량 유랑 기병", lv: 10, maxHp: 230, atk: 40, def: 17, agi: 16, exp: 145, goldMin: 75, goldMax: 95, drops: [{ id: "loot_seal", chance: 0.8 }, { id: "mat_stone", chance: 0.5 }] },
-  z4_xiongnu: { id: "z4_xiongnu", name: "흉노 사냥꾼", lv: 10, maxHp: 210, atk: 42, def: 14, agi: 19, exp: 145, goldMin: 75, goldMax: 95, drops: [{ id: "mat_shard", chance: 0.6 }] },
-  z4_scorpion: { id: "z4_scorpion", name: "사막 전갈 군단", lv: 11, maxHp: 250, atk: 39, def: 22, agi: 10, exp: 155, goldMin: 80, goldMax: 105, drops: [{ id: "mat_stone", chance: 0.6 }, { id: "mat_shard", chance: 0.5 }] },
-  boss_z4_a: { id: "boss_z4_a", name: "[중간보스] 서량 정예 철기장", lv: 12, isBoss: true, maxHp: 440, atk: 48, def: 23, agi: 14, exp: 340, goldMin: 240, goldMax: 290, drops: [{ id: "wpn_tiejili", chance: 0.5 }, { id: "arm_baiyin", chance: 0.5 }] },
-  boss_z4_b: { id: "boss_z4_b", name: "[중간보스] 서역 마적단 대두목", lv: 12, isBoss: true, maxHp: 410, atk: 46, def: 18, agi: 20, exp: 330, goldMin: 250, goldMax: 300, drops: [{ id: "hrs_18", chance: 0.65 }, { id: "loot_core", chance: 1.0 }] },
-  boss_z4_c: { id: "boss_z4_c", name: "[중간보스] 북방 흉노 선우 친위장", lv: 12, isBoss: true, maxHp: 430, atk: 50, def: 19, agi: 18, exp: 350, goldMin: 250, goldMax: 300, drops: [{ id: "wpn_liguang", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
+  z4_cavalry: { id: "z4_cavalry", name: "서량 유랑 기병", lv: 10, maxHp: 230, atk: 40, def: 17, agi: 16, exp: 145, goldMin: 60, goldMax: 76, drops: [{ id: "loot_seal", chance: 0.8 }, { id: "mat_stone", chance: 0.5 }] },
+  z4_xiongnu: { id: "z4_xiongnu", name: "흉노 사냥꾼", lv: 10, maxHp: 210, atk: 42, def: 14, agi: 19, exp: 145, goldMin: 60, goldMax: 76, drops: [{ id: "mat_shard", chance: 0.6 }] },
+  z4_scorpion: { id: "z4_scorpion", name: "사막 전갈 군단", lv: 11, maxHp: 250, atk: 39, def: 22, agi: 10, exp: 155, goldMin: 64, goldMax: 84, drops: [{ id: "mat_stone", chance: 0.6 }, { id: "mat_shard", chance: 0.5 }] },
+  boss_z4_a: { id: "boss_z4_a", name: "[중간보스] 서량 정예 철기장", lv: 12, isBoss: true, maxHp: 440, atk: 48, def: 23, agi: 14, exp: 340, goldMin: 192, goldMax: 232, drops: [{ id: "wpn_tiejili", chance: 0.5 }, { id: "arm_baiyin", chance: 0.5 }] },
+  boss_z4_b: { id: "boss_z4_b", name: "[중간보스] 서역 마적단 대두목", lv: 12, isBoss: true, maxHp: 410, atk: 46, def: 18, agi: 20, exp: 330, goldMin: 200, goldMax: 240, drops: [{ id: "hrs_18", chance: 0.65 }, { id: "loot_core", chance: 1.0 }] },
+  boss_z4_c: { id: "boss_z4_c", name: "[중간보스] 북방 흉노 선우 친위장", lv: 12, isBoss: true, maxHp: 430, atk: 50, def: 19, agi: 18, exp: 350, goldMin: 200, goldMax: 240, drops: [{ id: "wpn_liguang", chance: 0.65 }, { id: "mat_shard", chance: 1.0 }] },
 
   // 5권역: 심야 비경·이계 영역
-  z5_fanatic: { id: "z5_fanatic", name: "태평도 광신도", lv: 13, isTaoist: true, maxHp: 260, atk: 46, def: 15, agi: 15, exp: 190, goldMin: 100, goldMax: 130, drops: [{ id: "loot_core", chance: 0.5 }] },
-  z5_wraith: { id: "z5_wraith", name: "원혼 병사", lv: 13, physResist: 0.5, magicWeak: 1.3, maxHp: 280, atk: 48, def: 20, agi: 16, exp: 200, goldMin: 110, goldMax: 140, drops: [{ id: "mat_stone", chance: 0.7 }] },
-  z5_mirror: { id: "z5_mirror", name: "타락한 지휘관 환영", lv: 14, isMirror: true, maxHp: 320, atk: 50, def: 20, agi: 18, exp: 230, goldMin: 120, goldMax: 150, drops: [{ id: "loot_core", chance: 0.7 }] },
-  boss_z5_bocai: { id: "boss_z5_bocai", name: "[최종 수괴] 태평도 비밀 교주 파재", lv: 15, isBoss: true, isTaoist: true, maxHp: 620, atk: 58, def: 24, agi: 17, exp: 600, goldMin: 450, goldMax: 550, drops: [{ id: "acc_qingling", chance: 0.5 }, { id: "acc_shangjun", chance: 0.5 }, { id: "loot_core", chance: 1.0 }] }
+  z5_fanatic: { id: "z5_fanatic", name: "태평도 광신도", lv: 13, isTaoist: true, maxHp: 260, atk: 46, def: 15, agi: 15, exp: 190, goldMin: 80, goldMax: 104, drops: [{ id: "loot_core", chance: 0.5 }] },
+  z5_wraith: { id: "z5_wraith", name: "원혼 병사", lv: 13, physResist: 0.5, magicWeak: 1.3, maxHp: 280, atk: 48, def: 20, agi: 16, exp: 200, goldMin: 88, goldMax: 112, drops: [{ id: "mat_stone", chance: 0.7 }] },
+  z5_mirror: { id: "z5_mirror", name: "타락한 지휘관 환영", lv: 14, isMirror: true, maxHp: 320, atk: 50, def: 20, agi: 18, exp: 230, goldMin: 96, goldMax: 120, drops: [{ id: "loot_core", chance: 0.7 }] },
+  boss_z5_bocai: { id: "boss_z5_bocai", name: "[최종 수괴] 태평도 비밀 교주 파재", lv: 15, isBoss: true, isTaoist: true, maxHp: 620, atk: 58, def: 24, agi: 17, exp: 600, goldMin: 360, goldMax: 440, drops: [{ id: "acc_qingling", chance: 0.5 }, { id: "acc_shangjun", chance: 0.5 }, { id: "loot_core", chance: 1.0 }] }
 };
 
 const DEFAULT_NPC_RANKINGS = [
@@ -868,7 +868,7 @@ function createInitialState(username, classId) {
     titleId: "inf_1",
     huntCount: 0,
     statPts: 0,
-    gold: 80,
+    gold: 50,
     expeditionCount: 0,
     stats: { ...cls.stats },
     equip: {
@@ -1207,8 +1207,8 @@ function refineSlot(slot) {
   const curLv = state.refine[slot] || 0;
   if (curLv >= 5) return addLog("이미 최고 제련 단계(+5강)에 도달했습니다.", "sys");
 
-  const costGold = curLv < 2 ? 40 : (curLv < 4 ? 80 : 150);
-  const costStone = curLv < 2 ? 1 : (curLv < 4 ? 2 : 3);
+  const costGold = curLv < 2 ? 120 : (curLv < 4 ? 280 : 600);
+  const costStone = curLv < 2 ? 1 : (curLv < 4 ? 3 : 5);
   const chance = curLv < 2 ? 90 : (curLv < 4 ? 70 : 50);
 
   if (state.gold < costGold) return addLog(`제련 비용(${costGold}전)이 부족합니다.`, "sys");
@@ -1383,11 +1383,20 @@ function hireDeputy(depId) {
   renderAll();
 }
 
+function getInnCosts() {
+  const lvAdd = Math.max(0, state.lv - 1);
+  return {
+    light: 35 + lvAdd * 5,
+    full: 90 + lvAdd * 12
+  };
+}
+
 function restInn(type) {
   const d = getDerivedStats();
+  const costs = getInnCosts();
   if (type === "light") {
-    if (state.gold < 15) return addLog("전(G)이 부족합니다. (15전 필요)", "sys");
-    state.gold -= 15;
+    if (state.gold < costs.light) return addLog(`전(G)이 부족합니다. (${costs.light}전 필요)`, "sys");
+    state.gold -= costs.light;
     const hpRate = 0.40 + (state.stats.vit * 0.02);
     const hpHeal = Math.round(d.maxHp * hpRate);
     const mpHeal = Math.round(d.maxMp * 0.40);
@@ -1395,15 +1404,15 @@ function restInn(type) {
     state.mp = Math.min(d.maxMp, state.mp + mpHeal);
     state.statuses.bleed = 0;
     state.statuses.burn = 0;
-    addLog(`🍵 영천 객잔에서 간이 휴식을 취했습니다. (체력 +${hpHeal}, 기력 +${mpHeal})`, "heal");
+    addLog(`🍵 영천 객잔에서 간이 휴식을 취했습니다. (-${costs.light}전 / 체력 +${hpHeal}, 기력 +${mpHeal})`, "heal");
   } else {
-    if (state.gold < 35) return addLog("전(G)이 부족합니다. (35전 필요)", "sys");
-    state.gold -= 35;
+    if (state.gold < costs.full) return addLog(`전(G)이 부족합니다. (${costs.full}전 필요)`, "sys");
+    state.gold -= costs.full;
     state.hp = d.maxHp;
     state.mp = d.maxMp;
     state.statuses.bleed = 0;
     state.statuses.burn = 0;
-    addLog(`🛏️ 영천 객잔에서 완전 숙박을 취했습니다. (체력·기력 100% 회복)`, "heal");
+    addLog(`🛏️ 영천 객잔에서 완전 숙박을 취했습니다. (-${costs.full}전 / 체력·기력 100% 회복)`, "heal");
   }
   autoSave();
   renderAll();
@@ -1512,6 +1521,18 @@ function advanceExpeditionStep() {
     const tObj = getTitleObj(state.titleId);
     state.gold += tObj.stipend;
     addLog(`🏆 <b>${exp.zone}권역 토벌 완주!</b> 관청에서 [${tObj.name}] 정기 봉록 <b>+${tObj.stipend}전</b>이 지급되었습니다.`, "sys");
+    if (state.troop && TROOPS[state.troop]) {
+      const tr = TROOPS[state.troop];
+      const upkeep = tr.upkeep || 20;
+      if (state.gold >= upkeep) {
+        state.gold -= upkeep;
+        addLog(`🍚 <b>[군량 정산]</b> 동행 중인 의용군 [${tr.name}] 부대 유지비 <b>-${upkeep}전</b>이 차감되었습니다.`, "event");
+      } else {
+        state.gold = 0;
+        state.troop = null;
+        addLog(`⚠️ <b>[군량 고갈!]</b> 유지비(${upkeep}전)를 지불하지 못해 의용군 [${tr.name}] 부대가 해산되었습니다!`, "dmg");
+      }
+    }
     advanceNpcRankings();
     state.expedition = null;
     autoSave();
@@ -2472,22 +2493,23 @@ function renderStage() {
     `;
   } else if (currentTab === "inn") {
     const lightHeal = Math.round(d.maxHp * (0.40 + state.stats.vit * 0.02));
+    const innCosts = getInnCosts();
     stageEl.innerHTML = `
       <h3 style="color:var(--accent-yellow); margin-bottom:4px;">🏮 영천 객잔 — 휴식 및 병력·부장 편성</h3>
       <div class="card-grid">
         <div class="choice-card">
           <div>
-            <h4>간이 휴식 (15전)</h4>
-            <p>체력 +${lightHeal} (통솔 비례) 및 기력 40% 회복</p>
+            <h4>간이 휴식 (${innCosts.light}전)</h4>
+            <p>체력 +${lightHeal} (통솔 비례) 및 기력 40% 회복 (등급 비례 숙박비)</p>
           </div>
-          <button class="btn-primary" onclick="restInn('light')">15전 휴식</button>
+          <button class="btn-primary" onclick="restInn('light')">${innCosts.light}전 휴식</button>
         </div>
         <div class="choice-card">
           <div>
-            <h4>완전 숙박 (35전)</h4>
-            <p>체력·기력 100% 회복 및 모든 상태이상 해제</p>
+            <h4>완전 숙박 (${innCosts.full}전)</h4>
+            <p>체력·기력 100% 회복 및 모든 상태이상 해제 (등급 비례 숙박비)</p>
           </div>
-          <button class="btn-primary" onclick="restInn('full')">35전 숙박</button>
+          <button class="btn-primary" onclick="restInn('full')">${innCosts.full}전 숙박</button>
         </div>
       </div>
 
@@ -2546,8 +2568,8 @@ function renderStage() {
           const lv = state.refine[slot] || 0;
           const label = slot === "weapon" ? "병장기" : (slot === "armor" ? "갑옷" : "보물");
           if (!id) return `<div class="choice-card"><h4>${label} 미착용</h4><p>장비를 먼저 착용하십시오.</p></div>`;
-          const costG = lv < 2 ? 40 : (lv < 4 ? 80 : 150);
-          const costS = lv < 2 ? 1 : (lv < 4 ? 2 : 3);
+          const costG = lv < 2 ? 120 : (lv < 4 ? 280 : 600);
+          const costS = lv < 2 ? 1 : (lv < 4 ? 3 : 5);
           const rate = lv < 2 ? 90 : (lv < 4 ? 70 : 50);
           return `
             <div class="choice-card" style="border-color:var(--border-gold);">
@@ -2727,9 +2749,9 @@ function renderStage() {
     ];
 
     const treasureSourceMap = {
-      acc_01: "화타 의관·잡화상 구매 (75전)",
-      acc_02: "화타 의관·잡화상 구매 (80전)",
-      acc_03: "화타 의관·잡화상 구매 (85전)",
+      acc_01: "화타 의관·잡화상 구매 (220전)",
+      acc_02: "화타 의관·잡화상 구매 (240전)",
+      acc_03: "화타 의관·잡화상 구매 (260전)",
       acc_taiping: "1권역 [중원 평야] 황건 잔당 대현량사 드랍",
       acc_wuzi: "2권역 [산악·변경] 위나라 중앙군 교관 드랍",
       acc_qingling: "5권역 [심야 비경] 태평도 비밀 교주 파재 드랍",
@@ -2815,7 +2837,7 @@ function renderStage() {
           ${mountList.map(m => {
             const hasIt = ownedIds.has(m.id);
             const tierColor = m.tier === "전설" ? "var(--accent-yellow)" : (m.tier === "희귀" ? "var(--accent-purple)" : (m.tier === "정예" ? "var(--accent-blue)" : "var(--text-muted)"));
-            const srcNote = m.id === "hrs_18" ? "마시장 구매 (980전) / 4권역 서역 마적 대두목 드랍" : `허창 마시장 구매 (${m.buy}전)`;
+            const srcNote = m.id === "hrs_18" ? "마시장 구매 (3000전) / 4권역 서역 마적 대두목 드랍" : `허창 마시장 구매 (${m.buy}전)`;
             return `
               <div class="choice-card" style="${hasIt ? 'border-color:var(--accent-green); background:#1c241d;' : ''}">
                 <div>
