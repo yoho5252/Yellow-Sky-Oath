@@ -429,7 +429,7 @@
 
 <header>
   <div>
-    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.5 중복 아이디 차단·10초 실시간 랭킹 동기화</span></h1>
+    <h1>⚔️ 황천의 서약 (Yellow Sky Oath) <span style="font-size:0.85rem; color:#a39582;">v2.6 검수 보완·10초 실시간 랭킹 동기화</span></h1>
     <div class="subtitle">서기 190년 후한 말 · 중원 5대 권역 평정 및 태평도 수괴 토벌기</div>
   </div>
   <div class="header-controls">
@@ -1064,7 +1064,7 @@ function fetchCloudRankings() {
     .then(data => {
       if (data && typeof data === "object") {
         cloudRanksCache = Object.values(data);
-        updateRankingBoard(true);
+        updateRankingBoard();
       }
     })
     .catch(() => {});
@@ -1104,6 +1104,14 @@ function loadSavedGame() {
 
 function resetGamePrompt() {
   if (confirm("현재 진행 상황을 초기화하고 새 지휘관으로 출정하시겠습니까?")) {
+    if (state && state.username) {
+      try {
+        const normTarget = normalizeIdKey(state.username);
+        const localRanks = JSON.parse(localStorage.getItem(RANK_KEY)) || [];
+        const filtered = localRanks.filter(r => normalizeIdKey(r.name) !== normTarget);
+        localStorage.setItem(RANK_KEY, JSON.stringify(filtered));
+      } catch (e) {}
+    }
     localStorage.removeItem(SAVE_KEY);
     state = null;
     openStartModal();
@@ -2878,12 +2886,22 @@ function openStartModal() {
 }
 
 function selectClass(id) {
+  const nameEl = document.getElementById("input-username");
+  const currentTypedName = nameEl ? nameEl.value : "";
   selectedClassId = id;
   openStartModal();
+  const restoredEl = document.getElementById("input-username");
+  if (restoredEl && currentTypedName) {
+    restoredEl.value = currentTypedName;
+  }
+}
+
+function normalizeIdKey(name) {
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 async function startNewGame() {
-  const nameInput = document.getElementById("input-username").value.trim();
+  const nameInput = document.getElementById("input-username").value.trim().replace(/\s+/g, " ");
   const errEl = document.getElementById("username-error");
   if (!nameInput) {
     errEl.textContent = "지휘관 아이디를 반드시 입력해 주세요.";
@@ -2892,8 +2910,13 @@ async function startNewGame() {
     return;
   }
 
+  const normInput = normalizeIdKey(nameInput);
+
   // NPC 장수 이름 중복 차단
-  const isNpcName = DEFAULT_NPC_RANKINGS.some(npc => npc.name === nameInput || npc.name.split("(")[0] === nameInput);
+  const isNpcName = DEFAULT_NPC_RANKINGS.some(npc => {
+    const base = npc.name.split("(")[0];
+    return normalizeIdKey(npc.name) === normInput || normalizeIdKey(base) === normInput;
+  });
   if (isNpcName) {
     errEl.textContent = `[${nameInput}]은(는) 이미 중원에 이름을 떨친 장수의 호칭입니다. 다른 아이디를 입력해 주세요.`;
     errEl.style.display = "block";
@@ -2903,14 +2926,14 @@ async function startNewGame() {
   // 로컬 저장소 중복 확인
   try {
     const localRanks = JSON.parse(localStorage.getItem(RANK_KEY)) || [];
-    if (localRanks.some(r => r.name === nameInput)) {
+    if (localRanks.some(r => r && r.name && normalizeIdKey(r.name) === normInput)) {
       errEl.textContent = `이미 사용 중인 지휘관 아이디([${nameInput}])입니다. 기존 기록을 불러오거나 다른 아이디를 입력하세요.`;
       errEl.style.display = "block";
       return;
     }
   } catch (e) {}
 
-  // 클라우드 Firebase DB 중복 확인
+  // 클라우드 Firebase DB 중복 확인 (직접 키 + 전체 랭킹 목록 대소문자/공백 정규화 검사)
   const startBtn = document.querySelector('#start-modal button[onclick="startNewGame()"]');
   if (startBtn) {
     startBtn.disabled = true;
@@ -2919,12 +2942,16 @@ async function startNewGame() {
 
   try {
     const key = sanitizeFirebaseKey(nameInput);
-    const [saveRes, rankRes] = await Promise.all([
+    const [saveRes, rankRes, allRanksRes] = await Promise.all([
       fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/saves/${key}.json`).then(r => r.json()),
-      fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/rankings/${key}.json`).then(r => r.json())
+      fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/rankings/${key}.json`).then(r => r.json()),
+      fetch(`${FIREBASE_DB_URL}/yellow_sky_oath/rankings.json`).then(r => r.json())
     ]);
 
-    if ((saveRes && saveRes.username) || (rankRes && rankRes.name)) {
+    const allRankEntries = allRanksRes && typeof allRanksRes === "object" ? Object.values(allRanksRes) : [];
+    const existsInAllRanks = allRankEntries.some(r => r && r.name && normalizeIdKey(r.name) === normInput);
+
+    if ((saveRes && saveRes.username) || (rankRes && rankRes.name) || existsInAllRanks) {
       errEl.textContent = `이미 등록된 지휘관 아이디([${nameInput}])입니다. [☁️ 아이디 불러오기]를 누르거나 다른 아이디를 사용해 주세요.`;
       errEl.style.display = "block";
       if (startBtn) {
